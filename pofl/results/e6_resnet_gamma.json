@@ -1,0 +1,65 @@
+{
+  "experiment": "e6_resnet_gamma",
+  "timestamp": 1783277596.6192498,
+  "hardware": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 32,
+    "mem_total_gb": 33.5,
+    "torch": "2.6.0+cu124",
+    "cuda": true,
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "rapl": false
+  },
+  "model": "resnet18@64px (11.17M params), kfold m variants x 3 folds, 4000-sample shard",
+  "gpu_bench_samples_per_s": {
+    "workstation": 2542.2,
+    "spark-1": 700.0,
+    "spark-2": 701.2,
+    "spark-3": 695.6,
+    "note": "spark-1 benched post-relay; raw kernel gap 3.6x"
+  },
+  "gamma0": {
+    "alloc": {
+      "workstation": 8,
+      "spark-1": 8,
+      "spark-2": 8,
+      "spark-3": 8
+    },
+    "work_time_s": {
+      "workstation": 38.3,
+      "spark-1": 124.95,
+      "spark-2": 200.01,
+      "spark-3": 125.1
+    },
+    "round_time_s": 200.01,
+    "total_variants": 32
+  },
+  "e2e_taus_variants_per_s": {
+    "workstation": 0.2089,
+    "spark-1": 0.064,
+    "spark-2": 0.04,
+    "spark-3": 0.0639
+  },
+  "gamma05": {
+    "alloc": {
+      "workstation": 11,
+      "spark-1": 7,
+      "spark-2": 6,
+      "spark-3": 7
+    },
+    "work_time_s": {
+      "workstation": 48.89,
+      "spark-1": 109.48,
+      "spark-2": 93.57,
+      "spark-3": 109.41
+    },
+    "round_time_s": 109.48,
+    "total_variants": 31
+  },
+  "speedup": 1.83,
+  "notes": [
+    "end-to-end tau calibration (per E6 lesson): tau = m/work_time from a gamma=0 round",
+    "spark-2 individually slower than spark-1/3 (resident services) \u2014 captured by e2e tau, invisible to raw kernel bench"
+  ]
+}

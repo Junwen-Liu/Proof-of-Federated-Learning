@@ -1,0 +1,52 @@
+{
+  "experiment": "e8_proof_scale",
+  "timestamp": 1783276063.5055149,
+  "hardware": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 32,
+    "mem_total_gb": 33.5,
+    "torch": "2.6.0+cu124",
+    "cuda": true,
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "rapl": false
+  },
+  "models": {
+    "medcnn_28": {
+      "model": "medcnn",
+      "params_m": 0.094857,
+      "steps": 100,
+      "batch_size": 64,
+      "train_wall_s": 1.0911516829801258,
+      "train_energy_j": 58.00859012998291,
+      "checkpoints": 11,
+      "checkpoint_mb": 0.381244,
+      "trace_offchain_mb": 4.193684,
+      "onchain_commitment_b": 32,
+      "verify_1seg_wall_s": 0.04201038699829951,
+      "verify_1seg_energy_j": 1.462045605760697,
+      "verify_over_train_at_rho01": 0.03850095972318148
+    },
+    "resnet18_64": {
+      "model": "resnet18",
+      "params_m": 11.173449,
+      "steps": 100,
+      "batch_size": 64,
+      "train_wall_s": 3.5154194589995313,
+      "train_energy_j": 978.2918851833705,
+      "checkpoints": 11,
+      "checkpoint_mb": 44.732356,
+      "trace_offchain_mb": 492.055916,
+      "onchain_commitment_b": 32,
+      "verify_1seg_wall_s": 0.9381307760195341,
+      "verify_1seg_energy_j": 210.52644044237883,
+      "verify_over_train_at_rho01": 0.26686168946863625
+    }
+  },
+  "config": {
+    "steps": 100,
+    "checkpoint_every": 10,
+    "n_data": 6000,
+    "device": "cuda"
+  }
+}

@@ -253,6 +253,77 @@ def fig_e5(r):
     save(fig, "fig_e5_scaling.pdf")
 
 
+def fig_e1b(r):
+    """Lottery vs metering: consensus-attributable energy/tx and UWR vs N."""
+    comp = r["comparison"]
+    ns = sorted(int(k[1:]) for k in comp)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(5.6, 2.3))
+    for arm, color, label in [("lottery", PALETTE["pow"], "Lottery PoFL"),
+                              ("metered", PALETTE["pofl"], "FLB (metered)")]:
+        e = [comp[f"n{n}"][arm]["energy_per_tx_j"] for n in ns]
+        u = [comp[f"n{n}"][arm]["uwr"] for n in ns]
+        ax1.plot(ns, e, "-o", color=color, lw=2, ms=4, label=label)
+        ax2.plot(ns, u, "-o", color=color, lw=2, ms=4, label=label)
+    ax1.set_yscale("log")
+    ax1.set_xlabel("Participants $N$")
+    ax1.set_ylabel("Consensus energy per tx (J)")
+    ax1.set_xticks(ns)
+    ax1.legend(fontsize=8)
+    ax2.set_xlabel("Participants $N$")
+    ax2.set_ylabel("Useful-work ratio")
+    ax2.set_ylim(0, 1.05)
+    ax2.set_xticks(ns)
+    fig.tight_layout(w_pad=2)
+    save(fig, "fig_e1b_lottery.pdf")
+
+
+def fig_e3_noniid_seeds(r):
+    """3-seed non-IID severity with error bars."""
+    nn = r["ablations"]["noniid"]
+    order = [k for k in ["iid", "dir5", "dir05", "dir01"] if k in nn]
+    names = {"iid": "IID", "dir5": "Dir(5)", "dir05": "Dir(0.5)",
+             "dir01": "Dir(0.1)"}
+    means = [nn[k]["final_acc_mean"] for k in order]
+    stds = [nn[k]["final_acc_std"] for k in order]
+    fig, ax = plt.subplots(figsize=(3.4, 2.3))
+    x = np.arange(len(order))
+    ax.bar(x, means, 0.55, yerr=stds, capsize=3, color=PALETTE["pofl"],
+           error_kw={"ecolor": TEXT, "lw": 1})
+    ax.set_xticks(x, [names[k] for k in order])
+    ax.set_ylabel("Final accuracy")
+    ax.set_xlabel("Partition regime")
+    ax.grid(axis="x", visible=False)
+    save(fig, "fig_e3_noniid.pdf")
+
+
+def fig_e7(r):
+    """Fault injection: block height over time with kill/restart marks."""
+    import json as _json
+    a = r["analysis"]
+    # timeline from the workstation chain
+    blocks = []
+    with open(os.path.join(HERE, "..", "chains_fault",
+                           "workstation.jsonl")) as f:
+        by_h = {}
+        for line in f:
+            b = _json.loads(line)
+            by_h[b["index"]] = b["timestamp"]
+        blocks = sorted(by_h.items())
+    t0 = blocks[0][1]
+    fig, ax = plt.subplots(figsize=(4.6, 2.4))
+    ax.step([t - t0 for _, t in blocks], [h for h, _ in blocks],
+            where="post", color=PALETTE["pofl"], lw=2)
+    ax.axvline(a["kill_ts"] - t0, color=PALETTE["pow"], ls="--", lw=1.5)
+    ax.text(a["kill_ts"] - t0 + 2, 5, "validator killed", rotation=90,
+            fontsize=7, color=PALETTE["pow"])
+    ax.axvline(a["restart_ts"] - t0, color=PALETTE["pbft"], ls="--", lw=1.5)
+    ax.text(a["restart_ts"] - t0 + 2, 5, "restarted", rotation=90,
+            fontsize=7, color=PALETTE["pbft"])
+    ax.set_xlabel("Time (s)")
+    ax.set_ylabel("Finalized height")
+    save(fig, "fig_e7_fault.pdf")
+
+
 def main():
     made = 0
     r1 = load("e1_consensus")
@@ -268,6 +339,18 @@ def main():
     r5 = load("e5_scalability")
     if r5:
         fig_e5(r5); made += 1
+    r1b = load("e1b_lottery")
+    if r1b:
+        fig_e1b(r1b); made += 1
+    r3f = load("e3_ablations_f")
+    if r3f:
+        fig_e3_noniid_seeds(r3f); made += 1
+    r7 = load("e7_faults")
+    if r7:
+        try:
+            fig_e7(r7); made += 1
+        except FileNotFoundError:
+            print("[skip] chains_fault missing for fig_e7")
     missing = [n for n in ["e1_consensus", "e2_fl_quality", "e3_ablations",
                            "e5_scalability"] if load(n) is None]
     if missing:

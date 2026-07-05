@@ -1,0 +1,70 @@
+{
+  "experiment": "e7_faults",
+  "timestamp": 1783276626.2228253,
+  "hardware": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 32,
+    "mem_total_gb": 33.5,
+    "torch": "2.6.0+cu124",
+    "cuda": true,
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "rapl": false
+  },
+  "analysis": {
+    "phases": {
+      "healthy_before": {
+        "blocks": 134,
+        "mean_interval_s": 0.8196088962985161,
+        "max_interval_s": 6.986855506896973
+      },
+      "during_outage": {
+        "blocks": 52,
+        "mean_interval_s": 1.8563671766542922,
+        "max_interval_s": 5.4665772914886475
+      },
+      "after_recovery": {
+        "blocks": 90,
+        "mean_interval_s": 0.7031128861930933,
+        "max_interval_s": 3.613945722579956
+      }
+    },
+    "recovery": {
+      "workstation_height_at_restart": 186,
+      "spark3_heights_after_restart": [
+        4,
+        4,
+        10,
+        16,
+        23,
+        33,
+        40,
+        48,
+        53,
+        60,
+        68,
+        74,
+        80,
+        85,
+        91,
+        100,
+        107,
+        113,
+        118,
+        125
+      ],
+      "caught_up": true,
+      "status_interval_s": 5,
+      "catchup_within_s": 105
+    },
+    "final_heights": {
+      "spark-3": 276,
+      "workstation": 276,
+      "spark-2": 276,
+      "spark-1": 276
+    },
+    "consistent_prefix": true,
+    "kill_ts": 1783276366,
+    "restart_ts": 1783276465
+  }
+}

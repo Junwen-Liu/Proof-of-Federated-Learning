@@ -80,28 +80,47 @@ class ProofOfFederatedLearning(ConsensusEngine):
         return self.validators[height % len(self.validators)]
 
     def select_proposer(self, chain: Blockchain,
-                        validators: Optional[list[str]] = None) -> Optional[str]:
+                        validators: Optional[list[str]] = None,
+                        attempt: int = 0) -> Optional[str]:
+        """Deterministic proposer for the next height.
+
+        attempt 0 is the credit-weighted draw. attempt k>0 is the pacemaker
+        fallback (HotStuff-style): if the elected proposer is unresponsive,
+        after k timeouts the k-th credit-holding validator in a
+        head-hash-seeded rotation may propose instead — restoring liveness
+        under crash faults without giving un-credited nodes write access.
+        """
         validators = sorted(validators or self.validators)
         weights = {v: self.credit_weight(chain, v) for v in validators}
         eligible = {v: w for v, w in weights.items() if w > 0}
         if not eligible:
             # bootstrap: round-robin proposer may register fresh credits
-            return self._bootstrap_proposer(chain.height + 1)
+            return self._bootstrap_proposer(chain.height + 1 + attempt)
         seed = int(sha256(f"{chain.head.block_hash}:{chain.height + 1}"
                           .encode()), 16)
+        holders = sorted(eligible)
         total = sum(eligible.values())
         point = (seed % 10 ** 12) / 10 ** 12 * total
         acc = 0.0
-        for v in sorted(eligible):
+        primary = holders[-1]
+        for v in holders:
             acc += eligible[v]
             if point < acc:
-                return v
-        return sorted(eligible)[-1]
+                primary = v
+                break
+        if attempt == 0 or len(holders) == 1:
+            return primary
+        # fallback rotation over the OTHER credit holders (never repeats
+        # the unresponsive primary), seeded for cross-node determinism
+        others = [holders[(seed + i) % len(holders)]
+                  for i in range(len(holders))]
+        others = [v for v in dict.fromkeys(others) if v != primary]
+        return others[(attempt - 1) % len(others)]
 
     # --------------------------- propose ------------------------------- #
     def propose(self, chain: Blockchain, txs: list[Transaction],
-                keypair) -> Optional[Block]:
-        if self.select_proposer(chain) != keypair.address:
+                keypair, attempt: int = 0) -> Optional[Block]:
+        if self.select_proposer(chain, attempt=attempt) != keypair.address:
             return None
         if self.is_bootstrap(chain):
             # bootstrap block: no credit to spend; must register new credits
@@ -112,6 +131,7 @@ class ProofOfFederatedLearning(ConsensusEngine):
                           prev_hash=chain.head.block_hash,
                           proposer=keypair.address, transactions=list(txs),
                           consensus={"type": self.name, "bootstrap": True,
+                                     "attempt": attempt,
                                      "commit_sigs": {}})
             return block.sign(keypair)
         credits = self.unspent_credits(chain, keypair.address)
@@ -125,6 +145,7 @@ class ProofOfFederatedLearning(ConsensusEngine):
                       consensus={"type": self.name,
                                  "credit_id": credit["credit_id"],
                                  "proof_root": credit["proof_root"],
+                                 "attempt": attempt,
                                  "commit_sigs": {}})
         return block.sign(keypair)
 
@@ -167,8 +188,12 @@ class ProofOfFederatedLearning(ConsensusEngine):
         c = block.consensus
         if c.get("type") != self.name:
             return False
-        # 1. proposer must be the elected one
-        if block.proposer != self.select_proposer(chain):
+        # 1. proposer must be the elected one (or a bounded pacemaker
+        # fallback; the 2f+1 commit certificate still gates acceptance)
+        attempt = int(c.get("attempt", 0))
+        if not 0 <= attempt <= len(self.validators):
+            return False
+        if block.proposer != self.select_proposer(chain, attempt=attempt):
             return False
         # bootstrap path: no credits exist chain-wide; the block must
         # register at least one valid new credit and spend none

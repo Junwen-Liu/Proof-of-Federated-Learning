@@ -19,7 +19,7 @@ def main():
     ap.add_argument("--quick", action="store_true")
     args = ap.parse_args()
     n_blocks = 5 if args.quick else 20
-    node_counts = [4, 8] if args.quick else [4, 8, 16, 32]
+    node_counts = [4, 8] if args.quick else [4, 8, 16, 32, 64, 128]
 
     results = {"nodes_sweep": {}, "payload_sweep": {}}
     for n in node_counts:

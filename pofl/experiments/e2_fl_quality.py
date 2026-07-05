@@ -109,6 +109,7 @@ def main():
     ap.add_argument("--device",
                     default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--rounds", type=int, default=20)
+    ap.add_argument("--hospitals", type=int, default=4)
     args = ap.parse_args()
     rounds = 3 if args.quick else args.rounds
     seeds = 1 if args.quick else args.seeds
@@ -122,11 +123,14 @@ def main():
         for seed in range(seeds):
             print(f"== arm={arm} seed={seed}")
             results[arm].append(run_arm(arm, train, test, chans, classes,
-                                        rounds, seed, args.device))
-    save_result("e2_fl_quality" + ("_quick" if args.quick else ""),
+                                        rounds, seed, args.device,
+                                        n_hospitals=args.hospitals))
+    tag = f"_{args.dataset}_h{args.hospitals}" if not args.quick else "_quick"
+    save_result("e2_fl_quality" + tag,
                 {"arms": results,
                  "config": {"dataset": args.dataset, "rounds": rounds,
-                            "seeds": seeds, "beta": 0.5, "hospitals": 4}})
+                            "seeds": seeds, "beta": 0.5,
+                            "hospitals": args.hospitals}})
 
 
 if __name__ == "__main__":

@@ -181,3 +181,49 @@ def test_pofl_finality_requires_quorum(keypairs):
     engine.gather_commits(block, keypairs[:2])  # below quorum (3 of 4)
     ok, _ = chain.add_block(block)
     assert not ok
+
+
+# --------------------------- lottery baseline -------------------------- #
+def test_pofl_lottery_baseline_uwr():
+    """Lottery discards N-1 of N training quanta -> UWR ~ 1/N; chain valid."""
+    from pofl.sim import ConsensusSimulator
+
+    def stub_train(keypair, seed=0):
+        return (seed % 7) / 7.0, 1.0, 0.01  # score, 1 J, 10 ms
+
+    sim = ConsensusSimulator(n_nodes=4, seed=0)
+    res = sim.run_pofl_lottery(3, 5, 64, miner_train=stub_train)
+    s = res.summary()
+    assert s["blocks"] == 3
+    assert abs(s["uwr"] - 0.25) < 0.05          # 1/N with tiny overhead
+    # every block was won by a signed proposer and chained correctly
+    assert s["total_txs"] == 15
+
+
+def test_pofl_pacemaker_fallback(keypairs):
+    """If the elected proposer is down, attempt k>0 lets another
+    credit-holder propose; validators accept the bounded fallback."""
+    engine = make_pofl(keypairs)
+    chain = Blockchain(consensus_validator=engine.validate)
+    for kp in keypairs:
+        register_credit(chain, engine, keypairs, kp)
+    elected = engine.select_proposer(chain)                 # attempt 0
+    fallback = engine.select_proposer(chain, attempt=1)
+    assert fallback != elected                              # different node
+    # elected node cannot propose with attempt=1, fallback can
+    fb_kp = next(kp for kp in keypairs if kp.address == fallback)
+    el_kp = next(kp for kp in keypairs if kp.address == elected)
+    assert engine.propose(chain, [], el_kp, attempt=1) is None
+    block = engine.propose(chain, [], fb_kp, attempt=1)
+    assert block is not None and block.consensus["attempt"] == 1
+    engine.gather_commits(block, keypairs)
+    ok, reason = chain.add_block(block)
+    assert ok, reason
+    # unbounded attempt claims are rejected
+    block2 = engine.propose(chain, [], fb_kp, attempt=1)
+    if block2 is not None:
+        block2.consensus["attempt"] = 99
+        block2.sign(fb_kp)
+        engine.gather_commits(block2, keypairs)
+        ok, _ = chain.add_block(block2)
+        assert not ok

@@ -1,0 +1,121 @@
+{
+  "experiment": "e1b_lottery",
+  "timestamp": 1783274393.7270012,
+  "hardware": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 32,
+    "mem_total_gb": 33.5,
+    "torch": "2.6.0+cu124",
+    "cuda": true,
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "rapl": false
+  },
+  "comparison": {
+    "n4": {
+      "lottery": {
+        "engine": "pofl_lottery",
+        "n_nodes": 4,
+        "blocks": 20,
+        "total_txs": 1000,
+        "mean_block_latency_s": 0.27684563925286054,
+        "p95_block_latency_s": 0.3330127259832807,
+        "throughput_tps": 180.60605951727436,
+        "total_network_energy_j": 1611.9296970629523,
+        "energy_per_tx_j": 1.6119296970629522,
+        "useful_energy_j": 536.9486125729321,
+        "uwr": 0.24987390405737547,
+        "payload_bytes": 4096
+      },
+      "metered": {
+        "engine": "pofl",
+        "n_nodes": 4,
+        "blocks": 20,
+        "total_txs": 1000,
+        "mean_block_latency_s": 0.013082727100118064,
+        "p95_block_latency_s": 0.014910044003045186,
+        "throughput_tps": 3821.833140549785,
+        "total_network_energy_j": 1.5012732964331197,
+        "energy_per_tx_j": 0.0015012732964331196,
+        "useful_energy_j": 722.0965046952375,
+        "uwr": 0.9979252654691673,
+        "payload_bytes": 4096,
+        "quorum": 3,
+        "bootstrap_energy_j": 0.6103824489177111,
+        "bootstrap_time_s": 0.006721173005644232
+      }
+    },
+    "n8": {
+      "lottery": {
+        "engine": "pofl_lottery",
+        "n_nodes": 8,
+        "blocks": 20,
+        "total_txs": 1000,
+        "mean_block_latency_s": 0.27415391390240984,
+        "p95_block_latency_s": 0.298154025018448,
+        "throughput_tps": 182.37930397666483,
+        "total_network_energy_j": 3856.762819298539,
+        "energy_per_tx_j": 3.856762819298539,
+        "useful_energy_j": 550.7953575915391,
+        "uwr": 0.12496610038626282,
+        "payload_bytes": 4096
+      },
+      "metered": {
+        "engine": "pofl",
+        "n_nodes": 8,
+        "blocks": 20,
+        "total_txs": 1000,
+        "mean_block_latency_s": 0.01943060329504078,
+        "p95_block_latency_s": 0.02080228997510858,
+        "throughput_tps": 2573.260296697085,
+        "total_network_energy_j": 2.416729047926911,
+        "energy_per_tx_j": 0.002416729047926911,
+        "useful_energy_j": 785.1595929757334,
+        "uwr": 0.9969314351125779,
+        "payload_bytes": 4096,
+        "quorum": 5,
+        "bootstrap_energy_j": 0.7214453842920474,
+        "bootstrap_time_s": 0.00832301497575827
+      }
+    },
+    "n16": {
+      "lottery": {
+        "engine": "pofl_lottery",
+        "n_nodes": 16,
+        "blocks": 20,
+        "total_txs": 1000,
+        "mean_block_latency_s": 0.28234536070813193,
+        "p95_block_latency_s": 0.3095501320203766,
+        "throughput_tps": 177.08808770435706,
+        "total_network_energy_j": 8165.641837415226,
+        "energy_per_tx_j": 8.165641837415226,
+        "useful_energy_j": 544.2743170251291,
+        "uwr": 0.06248904207277076,
+        "payload_bytes": 4096
+      },
+      "metered": {
+        "engine": "pofl",
+        "n_nodes": 16,
+        "blocks": 20,
+        "total_txs": 1000,
+        "mean_block_latency_s": 0.041434615798061715,
+        "p95_block_latency_s": 0.046316426974954084,
+        "throughput_tps": 1206.7204929251202,
+        "total_network_energy_j": 5.123380426472276,
+        "energy_per_tx_j": 0.005123380426472276,
+        "useful_energy_j": 1177.9417987909883,
+        "uwr": 0.9956694013850859,
+        "payload_bytes": 4096,
+        "quorum": 11,
+        "bootstrap_energy_j": 0.5005969434588281,
+        "bootstrap_time_s": 0.010488102008821443
+      }
+    }
+  },
+  "config": {
+    "n_blocks": 20,
+    "txs_per_block": 50,
+    "payload_bytes": 4096,
+    "quantum": "traced_train 30 steps synthetic"
+  }
+}

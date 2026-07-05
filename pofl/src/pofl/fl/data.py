@@ -13,7 +13,9 @@ from torch.utils.data import Dataset, Subset
 class ArrayDataset(Dataset):
     def __init__(self, images: np.ndarray, labels: np.ndarray):
         # images: (N, H, W, C) uint8 or (N, C, H, W) float; labels: (N,)
-        if images.ndim == 4 and images.shape[-1] in (1, 3):
+        if images.ndim == 3:                       # grayscale (N, H, W)
+            images = images[:, None, :, :]
+        elif images.ndim == 4 and images.shape[-1] in (1, 3):
             images = images.transpose(0, 3, 1, 2)
         was_uint8 = images.dtype == np.uint8
         self.images = torch.as_tensor(images, dtype=torch.float32)
@@ -29,12 +31,13 @@ class ArrayDataset(Dataset):
 
 
 def load_medmnist(flag: str = "pathmnist", split: str = "train",
-                  root: str = "data") -> ArrayDataset:
+                  root: str = "data", size: int = 28) -> ArrayDataset:
     import medmnist
     from medmnist import INFO
     info = INFO[flag]
     cls = getattr(medmnist, info["python_class"])
-    ds = cls(split=split, root=root, download=True)
+    kwargs = {} if size == 28 else {"size": size}
+    ds = cls(split=split, root=root, download=True, **kwargs)
     return ArrayDataset(ds.imgs, ds.labels)
 
 

@@ -46,11 +46,11 @@ def get_data(dataset, quick, max_train: int = 20000, max_test: int = 4000):
     return train, test, ch, cl
 
 
-def fed_run(train, test, ch, cl, rounds, device, **kw):
+def fed_run(train, test, ch, cl, rounds, device, seed=0, **kw):
     base = dict(model_name="medcnn", in_channels=ch, num_classes=cl,
                 device=device, m0=2, k_folds=3, kfold_epochs=1,
                 local_steps=30, checkpoint_every=10, lr=0.02, batch_size=64,
-                verify_rate=0.2)
+                verify_rate=0.2, seed=seed)
     base.update(kw)
     beta = base.pop("beta", 0.5)
     partition = base.pop("partition", "dirichlet")
@@ -159,14 +159,21 @@ def ablation_signatures(n_ops: int = 200):
 
 
 # ------------------------------ f -------------------------------------- #
-def ablation_noniid(train, test, ch, cl, rounds, device):
+def ablation_noniid(train, test, ch, cl, rounds, device, seeds=3):
+    import numpy as np
     out = {}
     for name, kw in [("iid", {"partition": "iid"}),
                      ("dir5", {"beta": 5.0}),
                      ("dir05", {"beta": 0.5}),
                      ("dir01", {"beta": 0.1})]:
-        out[name] = fed_run(train, test, ch, cl, rounds, device, **kw)
-        print(f"   {name}: acc={out[name]['final_acc']:.4f}")
+        runs = [fed_run(train, test, ch, cl, rounds, device, seed=s, **kw)
+                for s in range(seeds)]
+        accs = [r["final_acc"] for r in runs]
+        out[name] = {"runs": runs,
+                     "final_acc_mean": float(np.mean(accs)),
+                     "final_acc_std": float(np.std(accs))}
+        print(f"   {name}: acc={out[name]['final_acc_mean']:.4f}"
+              f"+/-{out[name]['final_acc_std']:.4f}")
     return out
 
 
@@ -203,7 +210,9 @@ def main():
         print("== E3-f: non-IID severity")
         results["noniid"] = ablation_noniid(train, test, ch, cl, rounds,
                                             args.device)
-    save_result("e3_ablations" + ("_quick" if args.quick else ""),
+    suffix = "_quick" if args.quick else (
+        "" if args.only == "a,c,d,e,f" else "_" + args.only.replace(",", ""))
+    save_result("e3_ablations" + suffix,
                 {"ablations": results, "config": {"rounds": rounds}})
 
 

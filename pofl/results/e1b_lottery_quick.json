@@ -1,0 +1,55 @@
+{
+  "experiment": "e1b_lottery_quick",
+  "timestamp": 1783274124.029592,
+  "hardware": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 32,
+    "mem_total_gb": 33.5,
+    "torch": "2.6.0+cu124",
+    "cuda": true,
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "rapl": false
+  },
+  "comparison": {
+    "n4": {
+      "lottery": {
+        "engine": "pofl_lottery",
+        "n_nodes": 4,
+        "blocks": 4,
+        "total_txs": 200,
+        "mean_block_latency_s": 0.40469575401220936,
+        "p95_block_latency_s": 0.2545743410009891,
+        "throughput_tps": 123.54960363258849,
+        "total_network_energy_j": 329.2025730481507,
+        "energy_per_tx_j": 1.6460128652407535,
+        "useful_energy_j": 109.62154837952492,
+        "uwr": 0.24980748100829295,
+        "payload_bytes": 4096
+      },
+      "metered": {
+        "engine": "pofl",
+        "n_nodes": 4,
+        "blocks": 4,
+        "total_txs": 200,
+        "mean_block_latency_s": 0.011273189491475932,
+        "p95_block_latency_s": 0.011561391002032906,
+        "throughput_tps": 4435.302009054919,
+        "total_network_energy_j": 0.23209433897217918,
+        "energy_per_tx_j": 0.001160471694860896,
+        "useful_energy_j": 314.4144863318128,
+        "uwr": 0.9992623649731792,
+        "payload_bytes": 4096,
+        "quorum": 3,
+        "bootstrap_energy_j": 0.3883473749880207,
+        "bootstrap_time_s": 0.003959057008614764
+      }
+    }
+  },
+  "config": {
+    "n_blocks": 4,
+    "txs_per_block": 50,
+    "payload_bytes": 4096,
+    "quantum": "traced_train 30 steps synthetic"
+  }
+}

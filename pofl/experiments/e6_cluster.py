@@ -37,7 +37,7 @@ def role_bench(args):
     x = torch.tensor(imgs.transpose(0, 3, 1, 2), dtype=torch.float32) / 255.0
     y = torch.tensor(labels, dtype=torch.long)
 
-    model = make_model("medcnn", 3, 9, seed=0).to(device)
+    model = make_model(args.model, 3, 9, seed=0).to(device)
     opt = torch.optim.SGD(model.parameters(), lr=0.01)
     loss_fn = torch.nn.CrossEntropyLoss()
     bs = 256
@@ -61,7 +61,7 @@ def role_bench(args):
     if device == "cuda":
         torch.cuda.synchronize()
     dt = time.monotonic() - t0
-    out = {"node": args.node_id, "device": device,
+    out = {"node": args.node_id, "device": device, "model": args.model,
            "gpu": torch.cuda.get_device_name(0) if device == "cuda" else "",
            "samples_per_s": seen / dt, "batch_size": bs, "seconds": dt}
     print(json.dumps(out))
@@ -183,7 +183,7 @@ def role_alloc(args):
     device = "cuda" if torch.cuda.is_available() else "cpu"
     npz = np.load(args.data)
     ds = ArrayDataset(npz["train_images"][:4000], npz["train_labels"][:4000])
-    base = make_model("medcnn", 3, 9, seed=0)
+    base = make_model(args.model, 3, 9, seed=0)
     t0 = time.monotonic()
     variants = generate_variants(base, m=m_i, seed=0)
     kfold_validate_variants(variants, ds, k=3, epochs=1, lr=0.01,
@@ -210,6 +210,7 @@ def main():
     ap.add_argument("--taus", default="results/e6_taus.json")
     ap.add_argument("--m0", type=int, default=8)
     ap.add_argument("--gamma", type=float, default=0.0)
+    ap.add_argument("--model", default="medcnn")
     args = ap.parse_args()
     globals()[f"role_{args.role}"](args)
 

@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from .chain import Blockchain, Transaction
+from .chain.block import Block
 from .chain.transactions import make_data
 from .consensus.pbft import PBFT
 from .consensus.pofl import ProofOfFederatedLearning
@@ -74,6 +75,29 @@ class SimResult:
             "uwr": useful / max(total_net + useful, 1e-12),
             **self.setup,
         }
+
+
+def _default_miner_train(device: str = "cpu", steps: int = 30):
+    """Small real training quantum, identical to the default PoFL credit
+    workload, so lottery and metering are compared on equal quanta."""
+    from .fl.data import load_synthetic
+    from .fl.kfold import evaluate
+    from .fl.models import make_model
+    from .fl.proof import traced_train
+
+    ds = load_synthetic(n=400, seed=1)
+    val = load_synthetic(n=200, seed=99)
+
+    def miner_train(keypair, seed: int = 0):
+        with EnergyMeter() as m:
+            model = make_model(seed=seed % 10_000)
+            model, _ = traced_train(model, ds, steps=steps,
+                                    checkpoint_every=10, lr=0.01,
+                                    batch_size=32, seed=seed, device=device)
+            score = evaluate(model, val, device=device)
+        return score, m.report.total_energy_j, m.report.wall_time_s
+
+    return miner_train
 
 
 def _make_txs(keypair: KeyPair, n: int, payload_bytes: int,
@@ -191,6 +215,72 @@ class ConsensusSimulator:
                 + m_val.report.total_energy_j,
                 validation_energy_j=m_val.report.total_energy_j,
                 extra={"messages": 2 * self.n_nodes ** 2}))
+        return result
+
+    # ------------------------------------------------------------------ #
+    def run_pofl_lottery(self, n_blocks: int, txs_per_block: int,
+                         payload_bytes: int, miner_train=None) -> SimResult:
+        """Lottery-style Proof of Federated Learning baseline (the structure
+        of Qu et al., TPDS'21): for EVERY block, ALL N miners train the same
+        quantum; the highest validation score wins the block and the losers'
+        training is discarded. Each miner performs the same training quantum
+        as one metered credit in run_pofl, so the two designs are directly
+        comparable: the lottery banks 1 of N quanta per block, metering banks
+        all N.
+
+        miner_train(keypair, seed) -> (score, useful_energy_j, wall_s);
+        default: a small real traced training on synthetic data (same as the
+        default credit maker).
+        """
+        if miner_train is None:
+            miner_train = _default_miner_train()
+        stakes = {a: 1.0 for a in self.addresses}
+        engine = ProofOfStake(stakes)  # signing/validation mechanics only
+        chain = Blockchain()
+        result = SimResult("pofl_lottery", self.n_nodes,
+                           setup={"payload_bytes": payload_bytes})
+        for h in range(n_blocks):
+            # all miners train concurrently; wall time = slowest miner,
+            # energy = sum of all miners (losers discard their work)
+            outcomes = []
+            train_j = 0.0
+            train_wall = []
+            for i, kp in enumerate(self.keypairs):
+                score, e_j, w_s = miner_train(kp, seed=h * 131 + i)
+                outcomes.append((score, kp))
+                train_j += e_j
+                train_wall.append(w_s)
+            winner_score, winner = max(outcomes, key=lambda t: t[0])
+            useful_j = train_j / self.n_nodes  # only the winner's quantum
+            txs = _make_txs(winner, txs_per_block, payload_bytes, seed=h)
+            with EnergyMeter() as m_prop:
+                block = Block(index=chain.height + 1,
+                              prev_hash=chain.head.block_hash,
+                              proposer=winner.address, transactions=txs,
+                              consensus={"type": "pofl-lottery",
+                                         "winner_score": winner_score})
+                block.sign(winner)
+            with EnergyMeter() as m_val:
+                for _ in range(self.n_nodes - 1):
+                    pass  # winner-score re-evaluation cost is in miner_train
+                ok, reason = chain.add_block(block)
+            assert ok, reason
+            result.blocks.append(BlockRecord(
+                height=block.index,
+                latency_s=max(train_wall) + m_prop.report.wall_time_s
+                + m_val.report.wall_time_s,
+                n_txs=len(txs), payload_bytes=payload_bytes,
+                proposer_energy_j=train_j / self.n_nodes
+                + m_prop.report.total_energy_j,
+                # ALL miners' training is consensus expenditure here; the
+                # winner's quantum is useful, the other N-1 are discarded
+                network_energy_j=(train_j - useful_j)
+                + m_prop.report.total_energy_j
+                + m_val.report.total_energy_j,
+                validation_energy_j=m_val.report.total_energy_j,
+                useful_energy_j=useful_j,
+                extra={"winner_score": winner_score,
+                       "total_training_j": train_j}))
         return result
 
     # ------------------------------------------------------------------ #

@@ -42,6 +42,8 @@ class ValidatorNode:
         self._pending_block: Optional[Block] = None
         self.stats = {"blocks_proposed": 0, "blocks_accepted": 0,
                       "txs_confirmed": 0, "votes_cast": 0}
+        self._last_block_at = time.monotonic()
+        self.proposer_timeout = max(4.0, 3 * block_interval)
 
         self.p2p.on("tx", self._on_tx)
         self.p2p.on("block", self._on_block)
@@ -63,6 +65,7 @@ class ValidatorNode:
             self.stats["blocks_accepted"] += 1
             self.stats["txs_confirmed"] += len(block.transactions)
             self.mempool.remove_confirmed(block.transactions)
+            self._last_block_at = time.monotonic()
         elif block.index > self.chain.height + 1:
             log.info("%s behind (got %d, at %d) -> requesting sync",
                      self.node_id, block.index, self.chain.height)
@@ -89,6 +92,7 @@ class ValidatorNode:
                 self.stats["blocks_accepted"] += 1
                 self.stats["txs_confirmed"] += len(block.transactions)
                 self.mempool.remove_confirmed(block.transactions)
+                self._last_block_at = time.monotonic()
 
     async def _on_propose(self, msg: dict) -> None:
         """Round-based finality phase 1: validate and send commit vote."""
@@ -116,6 +120,14 @@ class ValidatorNode:
         self.mempool.add(tx)
         await self.p2p.broadcast({"type": "tx", "tx": tx.to_dict()})
 
+    def _select(self, attempt: int = 0):
+        try:
+            return self.engine.select_proposer(self.chain, None,
+                                               attempt=attempt)
+        except TypeError:
+            return self.engine.select_proposer(self.chain, None) \
+                if attempt == 0 else None
+
     async def _finalize_round_based(self, block: Block) -> None:
         """Propose, gather quorum votes, attach certificate, broadcast."""
         self._pending_votes[block.block_hash] = {
@@ -137,6 +149,7 @@ class ValidatorNode:
         ok, reason = self.chain.add_block(block)
         if ok:
             self.stats["blocks_proposed"] += 1
+            self._last_block_at = time.monotonic()
             self.mempool.remove_confirmed(block.transactions)
             await self.p2p.broadcast({"type": "block",
                                       "block": block.to_dict()})
@@ -152,10 +165,21 @@ class ValidatorNode:
             if isinstance(self.engine, ProofOfWork):
                 await self._mine_pow(txs)
                 continue
-            proposer = self.engine.select_proposer(self.chain, None)
-            if proposer != self.keypair.address:
+            # pacemaker: escalate the proposer fallback as silence grows
+            silence = time.monotonic() - self._last_block_at
+            max_attempt = int(silence // self.proposer_timeout)
+            attempt = next(
+                (a for a in range(max_attempt + 1)
+                 if self._select(a) == self.keypair.address), None)
+            if attempt is None:
                 continue
-            block = self.engine.propose(self.chain, txs, self.keypair)
+            try:
+                block = self.engine.propose(self.chain, txs, self.keypair,
+                                            attempt=attempt)
+            except TypeError:  # engines without pacemaker support
+                if self._select(0) != self.keypair.address:
+                    continue
+                block = self.engine.propose(self.chain, txs, self.keypair)
             if block is None:
                 continue
             if "commit_sigs" in block.consensus:
@@ -207,6 +231,14 @@ class ValidatorNode:
         self._running = True
         await self.p2p.start()
         asyncio.create_task(self._proposer_loop())
+        asyncio.create_task(self._startup_sync())
+
+    async def _startup_sync(self) -> None:
+        """Late joiners must not wait for the next broadcast to catch up."""
+        for _ in range(3):
+            await asyncio.sleep(2.0)
+            await self.p2p.broadcast({"type": "get_chain",
+                                      "from_height": self.chain.height + 1})
 
     async def stop(self) -> None:
         self._running = False

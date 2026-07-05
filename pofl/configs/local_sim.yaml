@@ -1,0 +1,26 @@
+# 4 logical validators as processes on the RTX 4090 workstation (localhost).
+cluster:
+  name: local-sim
+  consensus: pofl          # pofl | pow | pos | pbft
+  block_interval: 1.0
+  nodes:
+    - {id: hospital-0, host: 127.0.0.1, port: 48800, gpu: 0}
+    - {id: hospital-1, host: 127.0.0.1, port: 48801, gpu: 0}
+    - {id: hospital-2, host: 127.0.0.1, port: 48802, gpu: 0}
+    - {id: hospital-3, host: 127.0.0.1, port: 48803, gpu: 0}
+
+fl:
+  dataset: pathmnist       # medmnist flag or 'synthetic'
+  partition: dirichlet
+  dirichlet_beta: 0.5
+  model: medcnn
+  m0: 4
+  k_folds: 3
+  kfold_epochs: 1
+  local_steps: 30
+  checkpoint_every: 10
+  lr: 0.01
+  batch_size: 64
+  aggregator: fedavg
+  verify_rate: 0.2         # fraction of trace segments spot-checked
+  verify_tolerance: 1.0e-3

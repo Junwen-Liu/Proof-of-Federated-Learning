@@ -1,0 +1,33 @@
+# environments & tooling (recreate via README instructions)
+.venv/
+.tools/
+torch-aarch64/
+
+# third-party skill bundle (has its own git history; not project code)
+paper-blueprint/
+
+# datasets (downloaded on demand by pofl.fl.data / medmnist)
+pofl/data/
+
+# private validator keys — NEVER commit
+pofl/keys/
+**/*.pem
+
+# runtime state & logs
+pofl/chains/
+pofl/chains_collected/
+pofl/logs/
+pofl/results/logs/
+paper/build/
+
+# python
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# original proposal document (remove this line if you want it in the repo)
+ResearchProposal.docx
+
+# technical report kept out of the repo (local only)
+paper/

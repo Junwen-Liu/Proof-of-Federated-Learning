@@ -1,0 +1,17 @@
+cluster:
+  block_interval: 1.0
+  consensus: pofl
+  name: spark-cluster-e6
+  nodes:
+  - host: 127.0.0.1
+    id: workstation
+    port: 48810
+  - host: 0.0.0.0
+    id: spark-1
+    port: 48800
+  - host: 192.168.2.2
+    id: spark-2
+    port: 48800
+  - host: 192.168.0.2
+    id: spark-3
+    port: 48800

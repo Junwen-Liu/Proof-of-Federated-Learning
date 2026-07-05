@@ -1,0 +1,36 @@
+{
+  "experiment": "e6_cluster_consensus",
+  "timestamp": 1783270249.476469,
+  "hardware": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 32,
+    "mem_total_gb": 33.5,
+    "torch": "2.6.0+cu124",
+    "cuda": true,
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "rapl": false
+  },
+  "analysis": {
+    "heights": {
+      "spark-3": 13,
+      "workstation": 13,
+      "spark-2": 13,
+      "spark-1": 13
+    },
+    "consistent_prefix": true,
+    "divergences": [],
+    "unique_data_txs": 500,
+    "double_included_txs": 24,
+    "tx_confirm_latency_s": {
+      "mean": 2.037401117801666,
+      "p95": 3.912064552307129,
+      "max": 4.127095699310303
+    },
+    "block_interval_s": {
+      "mean": 2.463589052359263,
+      "max": 25.060878038406372
+    },
+    "throughput_tps": 16.91299392111053
+  }
+}

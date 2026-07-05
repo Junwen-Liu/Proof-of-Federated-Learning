@@ -1,0 +1,317 @@
+{
+  "experiment": "e5_scalability",
+  "timestamp": 1783264791.2780037,
+  "hardware": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 32,
+    "mem_total_gb": 33.5,
+    "torch": "2.6.0+cu124",
+    "cuda": true,
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "rapl": false
+  },
+  "results": {
+    "nodes_sweep": {
+      "n4": {
+        "pbft": {
+          "engine": "pbft",
+          "n_nodes": 4,
+          "blocks": 20,
+          "total_txs": 1000,
+          "mean_block_latency_s": 0.008523701399826677,
+          "p95_block_latency_s": 0.012316720007220283,
+          "throughput_tps": 5865.996197498977,
+          "total_network_energy_j": 1.0550911628608157,
+          "energy_per_tx_j": 0.0010550911628608157,
+          "useful_energy_j": 0.0,
+          "uwr": 0.0,
+          "payload_bytes": 1024,
+          "quorum": 3
+        },
+        "pofl": {
+          "engine": "pofl",
+          "n_nodes": 4,
+          "blocks": 20,
+          "total_txs": 1000,
+          "mean_block_latency_s": 0.0086771772505017,
+          "p95_block_latency_s": 0.009297224998590536,
+          "throughput_tps": 5762.242553833862,
+          "total_network_energy_j": 0.9998497421320606,
+          "energy_per_tx_j": 0.0009998497421320606,
+          "useful_energy_j": 0.0,
+          "uwr": 0.0,
+          "payload_bytes": 1024,
+          "quorum": 3,
+          "bootstrap_energy_j": 0.05545511480465321,
+          "bootstrap_time_s": 0.005318598006851971
+        },
+        "pos": {
+          "engine": "pos",
+          "n_nodes": 4,
+          "blocks": 20,
+          "total_txs": 1000,
+          "mean_block_latency_s": 0.005065359394939151,
+          "p95_block_latency_s": 0.005586021987255663,
+          "throughput_tps": 9870.96790209111,
+          "total_network_energy_j": 0.66626707713515,
+          "energy_per_tx_j": 0.00066626707713515,
+          "useful_energy_j": 0.0,
+          "uwr": 0.0,
+          "payload_bytes": 1024
+        }
+      },
+      "n8": {
+        "pbft": {
+          "engine": "pbft",
+          "n_nodes": 8,
+          "blocks": 20,
+          "total_txs": 1000,
+          "mean_block_latency_s": 0.012353509448439581,
+          "p95_block_latency_s": 0.013605554995592684,
+          "throughput_tps": 4047.4328536912794,
+          "total_network_energy_j": 1.5548517309982048,
+          "energy_per_tx_j": 0.0015548517309982048,
+          "useful_energy_j": 0.0,
+          "uwr": 0.0,
+          "payload_bytes": 1024,
+          "quorum": 5
+        },
+        "pofl": {
+          "engine": "pofl",
+          "n_nodes": 8,
+          "blocks": 20,
+          "total_txs": 1000,
+          "mean_block_latency_s": 0.013932709797518327,
+          "p95_block_latency_s": 0.014711955998791382,
+          "throughput_tps": 3588.6773446545135,
+          "total_network_energy_j": 1.7768953920736594,
+          "energy_per_tx_j": 0.0017768953920736595,
+          "useful_energy_j": 0.0,
+          "uwr": 0.0,
+          "payload_bytes": 1024,
+          "quorum": 5,
+          "bootstrap_energy_j": 0.05547195289726145,
+          "bootstrap_time_s": 0.0061008280026726425
+        },
+        "pos": {
+          "engine": "pos",
+          "n_nodes": 8,
+          "blocks": 20,
+          "total_txs": 1000,
+          "mean_block_latency_s": 0.005092921151663177,
+          "p95_block_latency_s": 0.005562428006669506,
+          "throughput_tps": 9817.548418881703,
+          "total_network_energy_j": 0.6109370261569748,
+          "energy_per_tx_j": 0.0006109370261569748,
+          "useful_energy_j": 0.0,
+          "uwr": 0.0,
+          "payload_bytes": 1024
+        }
+      },
+      "n16": {
+        "pbft": {
+          "engine": "pbft",
+          "n_nodes": 16,
+          "blocks": 20,
+          "total_txs": 1000,
+          "mean_block_latency_s": 0.026849757249146934,
+          "p95_block_latency_s": 0.029330151999602094,
+          "throughput_tps": 1862.2142292027088,
+          "total_network_energy_j": 3.1106162305597356,
+          "energy_per_tx_j": 0.0031106162305597354,
+          "useful_energy_j": 0.0,
+          "uwr": 0.0,
+          "payload_bytes": 1024,
+          "quorum": 11
+        },
+        "pofl": {
+          "engine": "pofl",
+          "n_nodes": 16,
+          "blocks": 20,
+          "total_txs": 1000,
+          "mean_block_latency_s": 0.03168541604900384,
+          "p95_block_latency_s": 0.035312038991833106,
+          "throughput_tps": 1578.0130493685583,
+          "total_network_energy_j": 3.7214533356318307,
+          "energy_per_tx_j": 0.0037214533356318305,
+          "useful_energy_j": 0.0,
+          "uwr": 0.0,
+          "payload_bytes": 1024,
+          "quorum": 11,
+          "bootstrap_energy_j": 0.05554768944218337,
+          "bootstrap_time_s": 0.009699253001599573
+        },
+        "pos": {
+          "engine": "pos",
+          "n_nodes": 16,
+          "blocks": 20,
+          "total_txs": 1000,
+          "mean_block_latency_s": 0.005135418404097436,
+          "p95_block_latency_s": 0.005620938012725674,
+          "throughput_tps": 9736.305022411829,
+          "total_network_energy_j": 0.6663034149653075,
+          "energy_per_tx_j": 0.0006663034149653076,
+          "useful_energy_j": 0.0,
+          "uwr": 0.0,
+          "payload_bytes": 1024
+        }
+      },
+      "n32": {
+        "pbft": {
+          "engine": "pbft",
+          "n_nodes": 32,
+          "blocks": 20,
+          "total_txs": 1000,
+          "mean_block_latency_s": 0.08287941309608868,
+          "p95_block_latency_s": 0.0868257810070645,
+          "throughput_tps": 603.2861253738733,
+          "total_network_energy_j": 10.05236236810867,
+          "energy_per_tx_j": 0.010052362368108669,
+          "useful_energy_j": 0.0,
+          "uwr": 0.0,
+          "payload_bytes": 1024,
+          "quorum": 21
+        },
+        "pofl": {
+          "engine": "pofl",
+          "n_nodes": 32,
+          "blocks": 20,
+          "total_txs": 1000,
+          "mean_block_latency_s": 0.0933377979992656,
+          "p95_block_latency_s": 0.09836621000431478,
+          "throughput_tps": 535.688660668783,
+          "total_network_energy_j": 11.274740220806443,
+          "energy_per_tx_j": 0.011274740220806443,
+          "useful_energy_j": 0.0,
+          "uwr": 0.0,
+          "payload_bytes": 1024,
+          "quorum": 21,
+          "bootstrap_energy_j": 0.055631129281944046,
+          "bootstrap_time_s": 0.013427291996777058
+        },
+        "pos": {
+          "engine": "pos",
+          "n_nodes": 32,
+          "blocks": 20,
+          "total_txs": 1000,
+          "mean_block_latency_s": 0.005288974799623247,
+          "p95_block_latency_s": 0.005781494008260779,
+          "throughput_tps": 9453.627951405948,
+          "total_network_energy_j": 0.3343306913586724,
+          "energy_per_tx_j": 0.0003343306913586724,
+          "useful_energy_j": 0.0,
+          "uwr": 0.0,
+          "payload_bytes": 1024
+        }
+      }
+    },
+    "payload_sweep": {
+      "p1024": {
+        "pofl": {
+          "engine": "pofl",
+          "n_nodes": 8,
+          "blocks": 20,
+          "total_txs": 1000,
+          "mean_block_latency_s": 0.014305637350480538,
+          "p95_block_latency_s": 0.016169959999388084,
+          "throughput_tps": 3495.1256469758378,
+          "total_network_energy_j": 1.6111041792136833,
+          "energy_per_tx_j": 0.0016111041792136833,
+          "useful_energy_j": 0.0,
+          "uwr": 0.0,
+          "payload_bytes": 1024,
+          "quorum": 5,
+          "bootstrap_energy_j": 0.0554696595243452,
+          "bootstrap_time_s": 0.005871524001122452
+        },
+        "pbft": {
+          "engine": "pbft",
+          "n_nodes": 8,
+          "blocks": 20,
+          "total_txs": 1000,
+          "mean_block_latency_s": 0.012695438950322569,
+          "p95_block_latency_s": 0.014220836994354613,
+          "throughput_tps": 3938.4223102210726,
+          "total_network_energy_j": 1.6104136110344989,
+          "energy_per_tx_j": 0.0016104136110344988,
+          "useful_energy_j": 0.0,
+          "uwr": 0.0,
+          "payload_bytes": 1024,
+          "quorum": 5
+        }
+      },
+      "p16384": {
+        "pofl": {
+          "engine": "pofl",
+          "n_nodes": 8,
+          "blocks": 20,
+          "total_txs": 1000,
+          "mean_block_latency_s": 0.037536888446629744,
+          "p95_block_latency_s": 0.04220598199754022,
+          "throughput_tps": 1332.0230330516183,
+          "total_network_energy_j": 4.3351141391500425,
+          "energy_per_tx_j": 0.004335114139150042,
+          "useful_energy_j": 0.0,
+          "uwr": 0.0,
+          "payload_bytes": 16384,
+          "quorum": 5,
+          "bootstrap_energy_j": 0.05547097477512771,
+          "bootstrap_time_s": 0.005932433006819338
+        },
+        "pbft": {
+          "engine": "pbft",
+          "n_nodes": 8,
+          "blocks": 20,
+          "total_txs": 1000,
+          "mean_block_latency_s": 0.02633279999936349,
+          "p95_block_latency_s": 0.027786862003267743,
+          "throughput_tps": 1898.7726334156866,
+          "total_network_energy_j": 3.11207169791745,
+          "energy_per_tx_j": 0.00311207169791745,
+          "useful_energy_j": 0.0,
+          "uwr": 0.0,
+          "payload_bytes": 16384,
+          "quorum": 5
+        }
+      },
+      "p65536": {
+        "pofl": {
+          "engine": "pofl",
+          "n_nodes": 8,
+          "blocks": 20,
+          "total_txs": 1000,
+          "mean_block_latency_s": 0.11087434304936324,
+          "p95_block_latency_s": 0.11876131300232373,
+          "throughput_tps": 450.96095836833155,
+          "total_network_energy_j": 13.525109522665783,
+          "energy_per_tx_j": 0.013525109522665783,
+          "useful_energy_j": 0.0,
+          "uwr": 0.0,
+          "payload_bytes": 65536,
+          "quorum": 5,
+          "bootstrap_energy_j": 0.05547308920248396,
+          "bootstrap_time_s": 0.006030163989635184
+        },
+        "pbft": {
+          "engine": "pbft",
+          "n_nodes": 8,
+          "blocks": 20,
+          "total_txs": 1000,
+          "mean_block_latency_s": 0.07180703879566863,
+          "p95_block_latency_s": 0.08214295298967045,
+          "throughput_tps": 696.310568414861,
+          "total_network_energy_j": 8.572169985240636,
+          "energy_per_tx_j": 0.008572169985240637,
+          "useful_energy_j": 0.0,
+          "uwr": 0.0,
+          "payload_bytes": 65536,
+          "quorum": 5
+        }
+      }
+    }
+  },
+  "config": {
+    "n_blocks": 20
+  }
+}

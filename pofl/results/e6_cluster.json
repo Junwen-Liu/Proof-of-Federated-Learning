@@ -1,0 +1,82 @@
+{
+  "experiment": "e6_cluster",
+  "timestamp": 1783270501.8590174,
+  "hardware": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 32,
+    "mem_total_gb": 33.5,
+    "torch": "2.6.0+cu124",
+    "cuda": true,
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "rapl": false
+  },
+  "gpu_bench_samples_per_s": {
+    "workstation": 134390.5,
+    "spark-1": 50265.3,
+    "spark-2": 50615.1,
+    "spark-3": 49304.1
+  },
+  "heterogeneity_ratio": 2.73,
+  "allocation_timing": {
+    "gamma0.0": {
+      "alloc": {
+        "workstation": 8,
+        "spark-1": 8,
+        "spark-2": 8,
+        "spark-3": 8
+      },
+      "work_time_s": {
+        "workstation": 2.481,
+        "spark-1": 2.768,
+        "spark-2": 2.72,
+        "spark-3": 2.808
+      },
+      "round_time_s": 2.808,
+      "total_variants": 32
+    },
+    "gamma0.5": {
+      "alloc": {
+        "workstation": 10,
+        "spark-1": 7,
+        "spark-2": 7,
+        "spark-3": 7
+      },
+      "work_time_s": {
+        "workstation": 2.877,
+        "spark-1": 2.514,
+        "spark-2": 2.575,
+        "spark-3": 2.644
+      },
+      "round_time_s": 2.877,
+      "total_variants": 31
+    }
+  },
+  "consensus": {
+    "heights": {
+      "spark-3": 13,
+      "workstation": 13,
+      "spark-2": 13,
+      "spark-1": 13
+    },
+    "consistent_prefix": true,
+    "divergences": [],
+    "unique_data_txs": 500,
+    "double_included_txs": 24,
+    "tx_confirm_latency_s": {
+      "mean": 2.037401117801666,
+      "p95": 3.912064552307129,
+      "max": 4.127095699310303
+    },
+    "block_interval_s": {
+      "mean": 2.463589052359263,
+      "max": 25.060878038406372
+    },
+    "throughput_tps": 16.91299392111053
+  },
+  "topology": "workstation(4090,x86,LAN+WSL2-reverse-tunnels) + 3x DGX Spark(GB10,aarch64) over 1GbE LAN + QSFP56 200GbE fabric mesh; node1 LAN NIC down -> fabric-routed via node2",
+  "notes": [
+    "24 double-included txs: prototype lacks already-confirmed check (sync race)",
+    "small-model rounds are overhead-dominated: raw GPU tau overcorrects gamma; calibrate tau end-to-end"
+  ]
+}

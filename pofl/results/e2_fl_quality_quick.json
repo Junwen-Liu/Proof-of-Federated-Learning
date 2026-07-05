@@ -1,0 +1,83 @@
+{
+  "experiment": "e2_fl_quality_quick",
+  "timestamp": 1783264441.868768,
+  "hardware": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 32,
+    "mem_total_gb": 33.5,
+    "torch": "2.6.0+cu124",
+    "cuda": true,
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "rapl": false
+  },
+  "arms": {
+    "pofl_full": [
+      {
+        "acc_curve": [
+          0.118,
+          0.312,
+          0.278
+        ],
+        "wall_time_s": 4.546859192996635,
+        "energy_j": 474.0535567167149,
+        "train_energy_j": 450.11372509020293,
+        "chain_energy_j": 13.34517633328474,
+        "round_times_s": [
+          2.471649537998019,
+          1.0294900150038302,
+          1.017496939006378
+        ]
+      }
+    ],
+    "fedavg_plain": [
+      {
+        "acc_curve": [
+          0.188,
+          0.35,
+          0.306
+        ],
+        "wall_time_s": 1.4437470690027112,
+        "energy_j": 182.76176296067956,
+        "train_energy_j": 171.39869506648407,
+        "chain_energy_j": 0.0,
+        "round_times_s": [
+          0.46985957300057635,
+          0.5038414650043705,
+          0.4512431100010872
+        ]
+      }
+    ],
+    "local_only": [
+      {
+        "final_acc_mean": 0.346,
+        "final_acc_per_hospital": [
+          0.216,
+          0.532,
+          0.416,
+          0.22
+        ],
+        "wall_time_s": 0.32997215499926824,
+        "energy_j": 33.71227925684118
+      }
+    ],
+    "centralized": [
+      {
+        "acc_curve": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "wall_time_s": 0.2127022390050115,
+        "energy_j": 20.64739166192983
+      }
+    ]
+  },
+  "config": {
+    "dataset": "synthetic",
+    "rounds": 3,
+    "seeds": 1,
+    "beta": 0.5,
+    "hospitals": 4
+  }
+}

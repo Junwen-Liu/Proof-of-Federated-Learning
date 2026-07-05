@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pofl"
+version = "0.1.0"
+description = "Proof-of-Federated-Learning blockchain for cross-hospital medical data sharing"
+requires-python = ">=3.10"
+dependencies = [
+    "cryptography>=42",
+    "numpy",
+    "psutil",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+fl = ["torch", "torchvision", "medmnist", "scikit-learn"]
+dev = ["pytest", "matplotlib", "pandas", "pynvml"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

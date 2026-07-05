@@ -1,0 +1,189 @@
+{
+  "experiment": "e3_ablations_quick",
+  "timestamp": 1783264502.1016955,
+  "hardware": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 32,
+    "mem_total_gb": 33.5,
+    "torch": "2.6.0+cu124",
+    "cuda": true,
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "rapl": false
+  },
+  "ablations": {
+    "variants_folds": {
+      "m1": {
+        "acc_curve": [
+          0.21,
+          0.248
+        ],
+        "final_acc": 0.248,
+        "wall_time_s": 1.8994556709949393,
+        "energy_j": 167.5538030856187
+      },
+      "m2": {
+        "acc_curve": [
+          0.116,
+          0.114
+        ],
+        "final_acc": 0.114,
+        "wall_time_s": 1.8954736849991605,
+        "energy_j": 229.92661802624255
+      },
+      "m4": {
+        "acc_curve": [
+          0.128,
+          0.242
+        ],
+        "final_acc": 0.242,
+        "wall_time_s": 2.6811409420042764,
+        "energy_j": 327.88384102318884
+      },
+      "m8": {
+        "acc_curve": [
+          0.184,
+          0.176
+        ],
+        "final_acc": 0.176,
+        "wall_time_s": 4.593076047996874,
+        "energy_j": 453.27618863710444
+      },
+      "k3": {
+        "acc_curve": [
+          0.116,
+          0.114
+        ],
+        "final_acc": 0.114,
+        "wall_time_s": 1.8002199890033808,
+        "energy_j": 173.7857862169681
+      },
+      "k5": {
+        "acc_curve": [
+          0.116,
+          0.114
+        ],
+        "final_acc": 0.114,
+        "wall_time_s": 2.647141207009554,
+        "energy_j": 260.90209576496886
+      }
+    },
+    "allocation": {
+      "gamma0.0": {
+        "alloc": {
+          "ws-4090": 8,
+          "spark-1": 8,
+          "spark-2": 8,
+          "spark-3": 8
+        },
+        "round_time_units": 8.0,
+        "total_work_units": 32,
+        "efficiency": 0.5714285714285714
+      },
+      "gamma0.25": {
+        "alloc": {
+          "ws-4090": 10,
+          "spark-1": 7,
+          "spark-2": 7,
+          "spark-3": 7
+        },
+        "round_time_units": 7.0,
+        "total_work_units": 31,
+        "efficiency": 0.6326530612244898
+      },
+      "gamma0.5": {
+        "alloc": {
+          "ws-4090": 12,
+          "spark-1": 7,
+          "spark-2": 7,
+          "spark-3": 7
+        },
+        "round_time_units": 7.0,
+        "total_work_units": 33,
+        "efficiency": 0.673469387755102
+      }
+    },
+    "spot_check": {
+      "rho0.05": {
+        "n_challenges": 1,
+        "empirical_detection": 1.0,
+        "verify_cost_s": 0.028211406999616884
+      },
+      "rho0.1": {
+        "n_challenges": 1,
+        "empirical_detection": 1.0,
+        "verify_cost_s": 0.029551033000461756
+      },
+      "rho0.2": {
+        "n_challenges": 2,
+        "empirical_detection": 1.0,
+        "verify_cost_s": 0.032335789600620043
+      },
+      "rho0.5": {
+        "n_challenges": 5,
+        "empirical_detection": 1.0,
+        "verify_cost_s": 0.02634941760043148
+      },
+      "rho1.0": {
+        "n_challenges": 10,
+        "empirical_detection": 1.0,
+        "verify_cost_s": 0.025335907397675328
+      }
+    },
+    "signatures": {
+      "ed25519": {
+        "sign_ms_per_op": 0.023610784992342815,
+        "verify_ms_per_op": 0.06768847000785172,
+        "sig_bytes": 64,
+        "sign_energy_mj_per_op": 1.947935398055727
+      },
+      "rsa": {
+        "sign_ms_per_op": 0.34724075499980245,
+        "verify_ms_per_op": 0.03666299999167677,
+        "sig_bytes": 256,
+        "sign_energy_mj_per_op": 2.097482480197454
+      }
+    },
+    "noniid": {
+      "iid": {
+        "acc_curve": [
+          0.114,
+          0.192
+        ],
+        "final_acc": 0.192,
+        "wall_time_s": 1.846656121997512,
+        "energy_j": 174.11633898750944
+      },
+      "dir5": {
+        "acc_curve": [
+          0.23,
+          0.114
+        ],
+        "final_acc": 0.114,
+        "wall_time_s": 2.129249521996826,
+        "energy_j": 201.02201318971103
+      },
+      "dir05": {
+        "acc_curve": [
+          0.116,
+          0.114
+        ],
+        "final_acc": 0.114,
+        "wall_time_s": 1.9668426439893665,
+        "energy_j": 187.75913886232956
+      },
+      "dir01": {
+        "acc_curve": [
+          0.196,
+          0.248
+        ],
+        "final_acc": 0.248,
+        "wall_time_s": 2.0384236679965397,
+        "energy_j": 202.57491991923854
+      }
+    }
+  },
+  "config": {
+    "rounds": 2
+  }
+}

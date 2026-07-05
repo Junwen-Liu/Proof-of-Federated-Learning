@@ -1,0 +1,97 @@
+{
+  "experiment": "e4_attacks",
+  "timestamp": 1783267143.6841242,
+  "hardware": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 32,
+    "mem_total_gb": 33.5,
+    "torch": "2.6.0+cu124",
+    "cuda": true,
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "rapl": false
+  },
+  "attacks": {
+    "lazy_fedavg": {
+      "detection_rate": 1.0,
+      "final_acc_mean": 0.8474999999999999,
+      "per_seed_detection": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "per_seed_acc": [
+        0.805,
+        0.77,
+        0.86,
+        0.91,
+        0.8925
+      ]
+    },
+    "poison_fedavg": {
+      "detection_rate": 0.0,
+      "final_acc_mean": 0.7915,
+      "per_seed_detection": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "per_seed_acc": [
+        0.73,
+        0.6575,
+        0.7675,
+        0.91,
+        0.8925
+      ]
+    },
+    "poison_median": {
+      "detection_rate": 0.0,
+      "final_acc_mean": 0.7055,
+      "per_seed_detection": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "per_seed_acc": [
+        0.7825,
+        0.57,
+        0.7775,
+        0.6825,
+        0.715
+      ]
+    },
+    "clean_fedavg": {
+      "detection_rate": 0.0,
+      "final_acc_mean": 0.9675,
+      "per_seed_detection": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "per_seed_acc": [
+        0.905,
+        0.935,
+        1.0,
+        1.0,
+        0.9975
+      ]
+    },
+    "double_spend": {
+      "legit_spend": true,
+      "double_spend_rejected": true,
+      "third_party_spend_rejected": true
+    }
+  },
+  "config": {
+    "rounds": 10,
+    "seeds": 5
+  }
+}

@@ -3,7 +3,7 @@ mutation + crossover on flattened weights.
 
 Deterministic given (base weights, seed) — a deliberate upgrade over the
 original: the variant schedule doubles as a replayable workload unit for
-proof verification (docs/BRAINSTORM.md §3.8).
+proof verification.
 """
 from __future__ import annotations
 

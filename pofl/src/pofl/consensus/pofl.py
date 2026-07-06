@@ -1,6 +1,6 @@
 """Proof-of-Federated-Learning consensus (this project's contribution).
 
-Design (see docs/BRAINSTORM.md §3.1–3.2):
+Design overview:
 
 - Useful-work METERING, not lottery: verified federated-learning compute
   credits (TX_CREDIT, carrying a Merkle root over training checkpoints and a

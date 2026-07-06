@@ -90,7 +90,7 @@ def weighted_f(psi_time: float, psi_cpu: float, psi_mem: float,
 
 
 def useful_work_ratio(useful_energy_j: float, total_energy_j: float) -> float:
-    """UWR (docs/BRAINSTORM.md §3.7): fraction of consensus-related energy
+    """Useful Work Ratio: fraction of consensus-related energy
     spent on computation that improves the model. PoW ≈ 0, PoFL → 1."""
     if total_energy_j <= 0:
         return 0.0

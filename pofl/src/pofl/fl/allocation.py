@@ -3,7 +3,7 @@
 Original:  m_i = m0 * (alpha * n_i/n_avg + beta * Dsize_avg/Dsize_i)
 Extended:  + gamma * tau_i/tau_avg   (measured node throughput, samples/s)
 
-The gamma term is the heterogeneity-aware upgrade (BRAINSTORM §3.3): on a
+The gamma term is the heterogeneity-aware upgrade: on a
 mixed x86+RTX4090 / aarch64 Grace-Blackwell cluster, ignoring throughput
 creates stragglers. gamma=0 reproduces the original formula exactly
 (ablation arm E3-c).

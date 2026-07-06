@@ -20,10 +20,10 @@ experimental evaluation, and technical report.
 | Effort fraud is detected | E4: lazy/forged-trace adversaries caught in 100% of rounds; credit double-spends & theft rejected |
 | Runs on real heterogeneous hardware | E6: 4 physical validators (x86 RTX 4090 + 3× aarch64 DGX Spark GB10) finalize byte-identical chains; 500/500 txs confirmed, 2.04 s mean latency; measured 2.7× GPU throughput gap |
 
-Full experiment design: `docs/EXPERIMENT_DESIGN.md`. Design rationale and
-novelty positioning vs prior PoFL/PoDL/PoL work: `docs/BRAINSTORM.md`.
-(The accompanying technical report is maintained separately and is not
-part of this repository.)
+Full experiment design: `docs/EXPERIMENT_DESIGN.md`. Design rationale
+and novelty positioning against prior PoFL/PoDL/PoL work are presented
+in the accompanying technical report, which is maintained separately
+and is not part of this repository.
 
 ## Repository layout
 
@@ -60,7 +60,7 @@ pofl/                     the system
   scripts/                run_node.py, launch_local_cluster.sh,
                           deploy_spark.sh
   results/                all experiment outputs (JSON, committed)
-docs/                     BRAINSTORM.md, EXPERIMENT_DESIGN.md
+docs/                     EXPERIMENT_DESIGN.md (E1-E8 protocol)
 ```
 
 ## Quick start

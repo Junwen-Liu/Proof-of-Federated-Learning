@@ -21,7 +21,7 @@ the same chain code; only the consensus layer differs (single-variable design).
 | blocks | 30 |
 | validators | 4 (default), 8, 16 (E5 extends to 32) |
 
-Metrics (per proposal Eq. 2–8 + BRAINSTORM §3.7):
+Metrics (per proposal Eq. 2–8, plus the useful-work ratio):
 - block latency (mean, p95), throughput (tx/s)
 - network energy per block & per tx (CPU RAPL or model; GPU NVML; DRAM model)
 - ψ_t, ψ_CPU, ψ_mem relative efficiencies; weighted f(x), α=0.5 β=0.3 µ=0.2

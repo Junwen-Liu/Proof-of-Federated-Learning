@@ -5,8 +5,9 @@ learning needs compute" — a from-scratch consortium blockchain whose
 consensus is *metered by verified federated-learning work* instead of
 hash grinding, applied to patient-centric cross-hospital data authorization.
 
-See `../docs/BRAINSTORM.md` for design rationale and novelty positioning,
-`../docs/EXPERIMENT_DESIGN.md` for the evaluation program.
+See `../docs/EXPERIMENT_DESIGN.md` for the evaluation program; design
+rationale and novelty positioning are presented in the accompanying
+technical report.
 
 ## Architecture
 

@@ -1,4 +1,4 @@
-"""Replay-verifiable Proof of Federated Work (BRAINSTORM §3.1).
+"""Replay-verifiable Proof of Federated Work.
 
 Prover side: training runs step-driven with explicitly recorded batch
 indices and RNG seed; every `checkpoint_every` steps a checkpoint is taken

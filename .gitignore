@@ -31,3 +31,7 @@ ResearchProposal.docx
 
 # technical report kept out of the repo (local only)
 paper/
+
+# personal/author materials (not part of the reviewed artifact)
+authorList.txt
+writingPhrasingStyle/

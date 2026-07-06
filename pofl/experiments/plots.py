@@ -246,9 +246,14 @@ def fig_e5(r):
                 for n in nodes]
         ax.plot(nodes, vals, "-o", color=PALETTE[e], lw=2, ms=4,
                 label=LABELS[e])
+    ax.set_xscale("log", base=2)
+    ax.set_yscale("log")
     ax.set_xlabel("Validators")
     ax.set_ylabel("Block latency (ms)")
     ax.set_xticks(nodes)
+    ax.get_xaxis().set_major_formatter(
+        matplotlib.ticker.FormatStrFormatter("%d"))
+    ax.minorticks_off()
     ax.legend(fontsize=8)
     save(fig, "fig_e5_scaling.pdf")
 

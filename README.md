@@ -148,11 +148,14 @@ cd pofl && ../.venv/bin/python experiments/plots.py
   already-confirmed transactions (24 double-inclusions observed during a
   sync race in E6; figures use unique-transaction accounting).
 
+## Funding
+
+This work was sponsored by the Shanghai Pujiang Programme under Grant
+23PJD053.
+
 ## License
 
-**A license must be added before external review.** Without a `LICENSE`
-file the repository is legally "all rights reserved," which prevents
-reviewers from running the code. A permissive license (MIT or Apache-2.0)
-is recommended for a research artifact; the final choice should be
-cleared against the corresponding author's institutional IP policy
-(Shanghai United Imaging Healthcare).
+Licensed under the **Apache License, Version 2.0** (see [`LICENSE`](LICENSE)
+and [`NOTICE`](NOTICE)). Apache-2.0 is a permissive, OSI-approved license
+that allows free reuse with attribution and includes an explicit patent
+grant, which is appropriate for a novel consensus protocol.

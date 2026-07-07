@@ -17,6 +17,7 @@ authors:
     given-names: Zheyu
     affiliation: "Global College, Shanghai Jiao Tong University"
 repository-code: "https://github.com/Junwen-Liu/Proof-of-Federated-Learning"
+license: Apache-2.0
 keywords:
   - blockchain
   - consensus protocols

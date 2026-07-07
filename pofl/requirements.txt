@@ -1,0 +1,26 @@
+# Pinned dependency versions used for the results committed in results/.
+# Tested on Python 3.12.3.
+#
+# PyTorch is intentionally NOT pinned here because the correct wheel depends
+# on your platform and CUDA. Install it FIRST, from the appropriate index:
+#
+#   CPU-only (sufficient for the quick paths and all consensus experiments):
+#     pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#   x86 + CUDA 12.4 (as used on the RTX 4090 workstation):
+#     pip install torch==2.6.0 torchvision --index-url https://download.pytorch.org/whl/cu124
+#   aarch64 (as used on the DGX Spark / GB10 nodes): the default PyPI
+#     aarch64 wheels ship with CUDA and run on GB10:
+#     pip install torch torchvision
+#
+# Then: pip install -r requirements.txt
+
+medmnist==3.0.2
+cryptography==49.0.0
+numpy==2.4.4
+psutil==7.2.2
+pyyaml>=6.0
+scikit-learn==1.9.0
+matplotlib==3.11.0
+pandas>=2.0
+pytest>=8.0
+pynvml>=11.5     # optional: GPU energy via NVML; harmless if no NVIDIA GPU

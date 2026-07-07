@@ -1,11 +1,13 @@
-# PoFL: Proof-of-Federated-Learning Blockchain for Cross-Hospital Medical Data Sharing
+# FLB-Chain: Proof-of-Federated-Learning Blockchain for Cross-Silo Data Sharing
 
-Implementation of the research proposal "blockchain wastes compute; deep
-learning needs compute" — a from-scratch consortium blockchain whose
-consensus is *metered by verified federated-learning work* instead of
-hash grinding, applied to patient-centric cross-hospital data authorization.
+A from-scratch consortium blockchain whose consensus is *metered by
+verified federated-learning work* instead of hash grinding, with
+owner-centric on-chain data authorization. Cross-hospital medical record
+sharing is the running case study; the design applies to any cross-silo
+consortium.
 
-See `../docs/EXPERIMENT_DESIGN.md` for the evaluation program; design
+See `../REPRODUCE.md` for the claim-to-command reproduction guide and
+`../docs/EXPERIMENT_DESIGN.md` for the experiment protocol; design
 rationale and novelty positioning are presented in the accompanying
 technical report.
 

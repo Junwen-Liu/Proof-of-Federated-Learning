@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the accompanying paper."
+title: "FLB-Chain: A Replay-Verifiable Proof-of-Federated-Learning Consensus for Cross-Silo Data Sharing"
+type: software
+authors:
+  - family-names: Liu
+    given-names: Junwen
+    email: junwen.liu@cri-united-imaging.com
+    affiliation: "Shanghai United Imaging Healthcare Advanced Technology Research Institute Co., Ltd."
+  - family-names: Abdukerim
+    given-names: Abdusalam
+    affiliation: "Shanghai United Imaging Healthcare Advanced Technology Research Institute Co., Ltd."
+  - family-names: Xie
+    given-names: Leiyu
+    affiliation: "SJTU-Ruijin-UIH Institute for Medical Imaging Technology, Ruijin Hospital, Shanghai Jiao Tong University School of Medicine"
+  - family-names: Zhang
+    given-names: Zheyu
+    affiliation: "Global College, Shanghai Jiao Tong University"
+repository-code: "https://github.com/Junwen-Liu/Proof-of-Federated-Learning"
+keywords:
+  - blockchain
+  - consensus protocols
+  - federated learning
+  - proof of useful work
+  - verifiable computation

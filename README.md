@@ -1,14 +1,21 @@
 # FLB-Chain
 
-**A replay-verifiable Proof-of-Federated-Learning consensus for
-cross-hospital medical data sharing** — complete implementation,
-experimental evaluation, and technical report.
+**A replay-verifiable Proof-of-Federated-Learning consensus for cross-silo
+data sharing** — complete, runnable implementation and experimental
+evaluation.
 
-> Blockchain wastes compute; federated learning needs compute. FLB-Chain
-> recycles the training work hospitals already want to perform into the
-> security budget of the ledger that governs their shared data — and makes
-> that work *computationally unforgeable* by committing training traces to
-> Merkle roots that verifiers audit through randomized replay.
+> Blockchain wastes compute; cross-silo federated learning needs compute.
+> FLB-Chain recycles the training work a consortium already wants to
+> perform into the security budget of the ledger that governs their shared
+> data, and makes that work *computationally unforgeable* by committing
+> training traces to Merkle roots that verifiers audit through randomized
+> replay. Cross-hospital medical record sharing is the running case study;
+> the design applies to any cross-silo consortium (banks, manufacturers,
+> research institutions).
+
+**→ To reproduce the paper's results, see [`REPRODUCE.md`](REPRODUCE.md)**
+(claim-to-command map, environment tiers, and a `make smoke` fast path).
+No GPU or cluster is required to verify most claims.
 
 ## Highlights
 
@@ -53,7 +60,7 @@ pofl/                     the system
                           training work, abstracted transport)
   experiments/            e1..e5 harnesses, e6_cluster.py (physical cluster
                           roles: bench/submit/analyze/alloc), plots.py
-  tests/                  46-test suite (crypto, chain, consensus accept &
+  tests/                  48-test suite (crypto, chain, consensus accept &
                           reject paths, FL, proofs, networked convergence)
   configs/                local_sim.yaml, cluster_spark.yaml,
                           cluster_gen/ (per-node topology views)
@@ -72,7 +79,7 @@ python3 -m venv .venv
                       matplotlib pandas scikit-learn pynvml
 .venv/bin/pip install -e pofl/
 
-# validate everything (46 tests, ~30 s)
+# validate everything (48 tests, ~30 s)
 cd pofl && ../.venv/bin/python -m pytest tests -q
 
 # quick experiment smoke runs (~5 min total)
@@ -87,8 +94,11 @@ export CUBLAS_WORKSPACE_CONFIG=:4096:8   # deterministic CUDA replay
 ../.venv/bin/python experiments/e3_ablations.py --dataset pathmnist
 ../.venv/bin/python experiments/e4_attacks.py
 ../.venv/bin/python experiments/e5_scalability.py
-../.venv/bin/python experiments/plots.py          # figures -> paper/figures/
+../.venv/bin/python experiments/plots.py          # figures -> results/figs/
 ```
+
+Or use the Makefile from the repo root: `make test`, `make smoke`,
+`make figures`, `make e1` ... `make e8`, `make cluster-analysis`.
 
 ## Running a live cluster
 
@@ -140,4 +150,9 @@ cd pofl && ../.venv/bin/python experiments/plots.py
 
 ## License
 
-TBD (choose before publishing).
+**A license must be added before external review.** Without a `LICENSE`
+file the repository is legally "all rights reserved," which prevents
+reviewers from running the code. A permissive license (MIT or Apache-2.0)
+is recommended for a research artifact; the final choice should be
+cleared against the corresponding author's institutional IP policy
+(Shanghai United Imaging Healthcare).

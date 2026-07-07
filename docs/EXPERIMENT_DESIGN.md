@@ -1,92 +1,92 @@
-# Experiment Design: PoFL vs Traditional & SOTA Consensus + FL Baselines
+# Experiment Design: FLB-Chain vs Baseline Consensus + FL
 
-All experiments run from `pofl/experiments/`; results land in `pofl/results/*.json`
-(figures in `pofl/results/figs/`). Every run records config, git-less code
-version (file hashes), hardware info, and energy provenance (RAPL/NVML/model).
+This is the protocol companion to `REPRODUCE.md` (which gives the exact
+commands and the claim-to-figure map). All experiments run from
+`pofl/experiments/`; results are committed to `pofl/results/*.json` and
+figures render to `pofl/results/figs/` (or the paper workspace when
+present). Every run records config, hardware info, and energy provenance
+(`rapl`/`nvml`/`model`).
 
-Hardware: RTX 4090 workstation (primary, all E1–E5); optional heterogeneous
-4-node run (workstation + 3 DGX Sparks) reproduces E2/E5 headline rows when
-SSH access is provisioned (configs/cluster_spark.yaml).
+The evaluation uses **cross-hospital medical record sharing as a running
+case study** of the general cross-silo consortium setting; MedMNIST
+(PathMNIST, OrganAMNIST) is a representative federated imaging workload,
+not a proxy for real hospital deployment (see the paper's discussion of
+scope).
 
-## E1 — Consensus comparison (core claim: useful-work metering wins)
+## E1 — Consensus comparison
 
-Compared engines: **PoFL (ours)** vs **PoW** (difficulty 14/16/18/20 bits),
-**PoS**, **PBFT**. All engines run identical transaction workloads through
-the same chain code; only the consensus layer differs (single-variable design).
+Engines: **FLB (ours)** vs **PoW** (difficulty 14–22 bits), **PoS**,
+**PBFT**. Identical transaction workloads through the same chain code;
+only the consensus layer differs (single-variable design). Factors:
+payload {128 B, 4 KB, 64 KB}; 50 tx/block; 30 blocks; validators {4, 8,
+16}. Metrics: block latency (mean, p95), throughput, network energy per
+block/tx, and the **useful-work ratio (UWR)**. PoW network energy is
+modeled as N × the winner's grind (all miners work concurrently; losers
+discard) — a documented approximation that understates real-network waste.
 
-| Factor | Levels |
+## E1b — Metering vs. lottery (the central comparison)
+
+A lottery-style Proof-of-Federated-Learning baseline (the structure of
+prior PoFL) implemented in the same harness: for every block all N miners
+perform the **identical** training quantum as one FLB credit, the best
+score wins, and the losers' work is discarded. Swept over N ∈ {4, 8, 16}.
+Result: lottery UWR = exactly 1/N; FLB metering ≥ 0.996 — a ~10³× gap at
+equal training work.
+
+## E2 — FL quality: does chain coupling hurt learning?
+
+Datasets: PathMNIST (primary), OrganAMNIST (second modality).
+Dirichlet(β=0.5) non-IID; up to 8 sites; 3 seeds. Arms: FLB-integrated FL
+(variants + K-fold + traced training + verification), plain FedAvg,
+local-only, centralized. Metrics: accuracy vs round, verification/chain
+overhead (target: ~1% of training energy).
+
+## E3 — Ablations (each knob isolated)
+
+| Ablation | Arms |
 |---|---|
-| payload per tx | 128 B (small), 4 KB (medium), 64 KB (large) |
-| txs per block | 50 |
-| blocks | 30 |
-| validators | 4 (default), 8, 16 (E5 extends to 32) |
+| a. variants m0 | 1 (off), 2, 4, 8 |
+| b. K folds | 3, 5 |
+| c. allocation | γ = 0 (original Eq. 1) vs γ > 0 (throughput term) |
+| d. spot-check rate ρ | 0.05, 0.1, 0.2, 0.5, 1.0 (vs forgery detection) |
+| e. signature scheme | Ed25519 vs RSA-2048 |
+| f. non-IID severity | IID, Dir(5), Dir(0.5), Dir(0.1); 3 seeds |
 
-Metrics (per proposal Eq. 2–8, plus the useful-work ratio):
-- block latency (mean, p95), throughput (tx/s)
-- network energy per block & per tx (CPU RAPL or model; GPU NVML; DRAM model)
-- ψ_t, ψ_CPU, ψ_mem relative efficiencies; weighted f(x), α=0.5 β=0.3 µ=0.2
-- **UWR** (useful-work ratio): PoW≈0 by construction, PoFL→1
-- memory: peak RSS
+## E4 — Adversarial validation
 
-PoW network-energy model: all N miners grind concurrently, losers discard
-work → E_net = N x winner grind + validations (documented approximation).
-PoFL energy split: consensus overhead (election/signing/verification) counted
-as consensus energy; FL training counted as useful energy (it produces the
-model the hospitals want anyway) — both reported, nothing hidden.
-
-## E2 — FL quality: does chain coupling hurt learning? (it must not)
-
-Dataset: PathMNIST (89k histopathology images, 9 classes) primary;
-OrganAMNIST secondary. 4 hospitals, Dirichlet(β=0.5) non-IID.
-
-Arms:
-1. **PoFL-integrated FL** (ours): variants+K-fold+traced training+verification
-2. **Plain FedAvg** (standard baseline, no chain, no proofs)
-3. **Local-only** (each hospital trains alone — the no-sharing status quo)
-4. **Centralized** (all data pooled — upper bound, privacy-violating)
-
-Metrics: test accuracy vs round, rounds-to-target-accuracy, wall time per
-round, added overhead % (target: consensus+proof overhead small relative to
-training), final accuracy gap vs centralized.
-
-## E3 — Ablations (each knob isolated, all else at defaults)
-
-| Ablation | Arms | Question |
-|---|---|---|
-| a. variants m0 | 1 (off), 2, 4, 8 | does variant search help accuracy? cost? |
-| b. K folds | 3, 5 | selection stability vs cost |
-| c. allocation | α/β only (original Eq.1) vs +γ throughput | straggler/round time on heterogeneous nodes (simulated 4x/1x speed) |
-| d. spot-check rate ρ | 0.05, 0.1, 0.2, 0.5, 1.0 | verification cost vs forged-proof detection probability (analytic + empirical) |
-| e. signature scheme | Ed25519 vs RSA-2048 | sign/verify latency, block bytes |
-| f. non-IID severity | IID, Dir(5), Dir(0.5), Dir(0.1) | robustness of the whole pipeline |
-| g. aggregation | fedavg, median, trimmed_mean, krum | interaction with attacks (E4) |
-| h. committee size | 4, 8, 16 validators | finality cost scaling |
-
-## E4 — Adversarial validation (unforgeability claims, empirically)
-
-Attacks (1 adversary of 4 hospitals unless noted):
-1. **Forged proof** (`fake_end`): fabricates final weights + statistics,
-   signs them properly (defeats the original RSA-only design by construction;
-   our replay verification must catch it).
-2. **Lazy trainer** (`lazy`): claims full workload, trains ~0 steps.
-3. **Label-flip poisoning**: trains genuinely but on flipped labels
-   (proof verifies! caught only by robust aggregation — shows the
-   complementary roles of proof layer vs aggregation layer).
-4. **Credit double-spend**: replays a spent credit (chain state must reject).
-
-Metrics: detection rate over 20 rounds x 5 seeds, spot-check rate sweep
-(links to E3-d), global accuracy with/without defenses.
+One adversary among four sites, 10 rounds × 5 seeds: forged proof
+(`fake_end`), lazy trainer (`lazy`), label-flip poisoning, credit
+double-spend/theft. Metrics: detection rate; chain safety; interaction
+with robust aggregation.
 
 ## E5 — Scalability
 
-- Validators 4 → 8 → 16 → 32 (single-host simulation): block latency,
-  throughput, per-node message/signature cost for PBFT vs PoFL finality.
-- Payload scaling: block size 50 KB → 3.2 MB.
-- (Optional, hardware-gated) real 4-node heterogeneous cluster over
-  200 GbE: round time with γ=0 vs γ>0 allocation.
+Validators 4 → 8 → 16 → 32 → 64 → 128 (single-host simulation, honest
+crypto): block latency for PBFT/FLB/PoS; plus payload scaling.
+
+## E6 — Physical heterogeneous cluster
+
+4 real validators (x86 RTX 4090 workstation + 3× aarch64 DGX Spark GB10)
+over a mixed Wi-Fi / 200 GbE-fabric / SSH-tunnel topology. Metrics:
+transaction confirmation latency, chain consistency (byte-identical
+heads), and the compute-dominated γ-allocation result (end-to-end τ
+calibration; ResNet-18 round-time speedup).
+
+## E7 — Fault tolerance on the physical cluster
+
+Controlled crash injection: SIGKILL one validator mid-run, restart it,
+measure block cadence through the outage (pacemaker liveness) and
+chain-sync catch-up time. Raw per-node dumps committed to
+`pofl/chains_fault/` so the analysis is reproducible without the cluster.
+
+## E8 — Proof-layer cost at model scale
+
+MedCNN@28px vs ResNet-18@64px: on-chain commitment size (constant 32 B),
+off-chain trace size, and spot-check verification cost as a fraction of
+training time.
 
 ## Statistical practice
 
-- ≥3 seeds for FL experiments (accuracy curves: mean ± std shading)
-- consensus benchmarks: 30 blocks per condition, report mean/p95
-- all raw JSON kept; plots generated by a single script for reproducibility
+- ≥ 3 seeds for FL experiments (accuracy reported as mean ± std).
+- Consensus benchmarks: 30 blocks per condition, mean/p95.
+- All raw JSON committed; a single script (`plots.py`) renders figures.

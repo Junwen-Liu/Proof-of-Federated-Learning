@@ -1,0 +1,118 @@
+{
+  "taus": {
+    "workstation": 8243.2,
+    "spark-1": 50504.65826112625,
+    "spark-2": 21358.570442722823,
+    "spark-3": 50256.00017669968
+  },
+  "alloc_runs": {
+    "gamma_0_0": {
+      "workstation": {
+        "node": "workstation",
+        "gamma": 0.0,
+        "m_i": 8,
+        "work_time_s": 10.109000000054948,
+        "device": "cpu",
+        "alloc": {
+          "spark-1": 8,
+          "spark-2": 8,
+          "spark-3": 8,
+          "workstation": 8
+        }
+      },
+      "spark-1": {
+        "node": "spark-1",
+        "gamma": 0.0,
+        "m_i": 8,
+        "work_time_s": 1.8989324187859893,
+        "device": "cuda",
+        "alloc": {
+          "spark-1": 8,
+          "spark-2": 8,
+          "spark-3": 8,
+          "workstation": 8
+        }
+      },
+      "spark-2": {
+        "node": "spark-2",
+        "gamma": 0.0,
+        "m_i": 8,
+        "work_time_s": 4.330987950786948,
+        "device": "cuda",
+        "alloc": {
+          "spark-1": 8,
+          "spark-2": 8,
+          "spark-3": 8,
+          "workstation": 8
+        }
+      },
+      "spark-3": {
+        "node": "spark-3",
+        "gamma": 0.0,
+        "m_i": 8,
+        "work_time_s": 1.9136568615213037,
+        "device": "cuda",
+        "alloc": {
+          "spark-1": 8,
+          "spark-2": 8,
+          "spark-3": 8,
+          "workstation": 8
+        }
+      }
+    },
+    "gamma_0_5": {
+      "workstation": {
+        "node": "workstation",
+        "gamma": 0.5,
+        "m_i": 6,
+        "work_time_s": 9.125,
+        "device": "cpu",
+        "alloc": {
+          "spark-1": 10,
+          "spark-2": 7,
+          "spark-3": 9,
+          "workstation": 6
+        }
+      },
+      "spark-1": {
+        "node": "spark-1",
+        "gamma": 0.5,
+        "m_i": 10,
+        "work_time_s": 2.0849690474569798,
+        "device": "cuda",
+        "alloc": {
+          "spark-1": 10,
+          "spark-2": 7,
+          "spark-3": 9,
+          "workstation": 6
+        }
+      },
+      "spark-2": {
+        "node": "spark-2",
+        "gamma": 0.5,
+        "m_i": 7,
+        "work_time_s": 3.9080378310754895,
+        "device": "cuda",
+        "alloc": {
+          "spark-1": 10,
+          "spark-2": 7,
+          "spark-3": 9,
+          "workstation": 6
+        }
+      },
+      "spark-3": {
+        "node": "spark-3",
+        "gamma": 0.5,
+        "m_i": 9,
+        "work_time_s": 1.9553429298102856,
+        "device": "cuda",
+        "alloc": {
+          "spark-1": 10,
+          "spark-2": 7,
+          "spark-3": 9,
+          "workstation": 6
+        }
+      }
+    }
+  }
+}

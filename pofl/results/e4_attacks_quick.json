@@ -1,64 +1,160 @@
 {
   "experiment": "e4_attacks_quick",
-  "timestamp": 1783264527.4247377,
+  "timestamp": 1798534520.1999779,
   "hardware": {
-    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
-    "machine": "x86_64",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "machine": "AMD64",
     "cpu_count": 32,
-    "mem_total_gb": 33.5,
-    "torch": "2.6.0+cu124",
+    "mem_total_gb": 137.0,
+    "cuda_visible_devices": "",
+    "torch": "2.4.0",
     "cuda": true,
-    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpu": "NVIDIA RTX PRO 4000 Blackwell",
     "rapl": false
   },
   "attacks": {
+    "clean_fedavg": {
+      "detection_rate": 0.0,
+      "ever_detected_rate": 0.0,
+      "final_acc_mean": 0.9525,
+      "final_acc_std": 0.0,
+      "final_acc_ci95": 0.0,
+      "attacker_credits_mean": 3.0,
+      "honest_credits_mean": 9.0,
+      "per_seed_detection": [
+        0.0
+      ],
+      "per_seed_acc": [
+        0.9525
+      ]
+    },
     "lazy_fedavg": {
       "detection_rate": 1.0,
-      "final_acc_mean": 0.16125,
+      "ever_detected_rate": 1.0,
+      "final_acc_mean": 0.78,
+      "final_acc_std": 0.0,
+      "final_acc_ci95": 0.0,
+      "attacker_credits_mean": 0.0,
+      "honest_credits_mean": 9.0,
       "per_seed_detection": [
-        1.0,
         1.0
       ],
       "per_seed_acc": [
-        0.115,
-        0.2075
+        0.78
+      ]
+    },
+    "partial_forger_fedavg": {
+      "detection_rate": 0.0,
+      "ever_detected_rate": 0.0,
+      "final_acc_mean": 0.215,
+      "final_acc_std": 0.0,
+      "final_acc_ci95": 0.0,
+      "attacker_credits_mean": 3.0,
+      "honest_credits_mean": 9.0,
+      "per_seed_detection": [
+        0.0
+      ],
+      "per_seed_acc": [
+        0.215
       ]
     },
     "poison_fedavg": {
       "detection_rate": 0.0,
-      "final_acc_mean": 0.11875,
+      "ever_detected_rate": 0.0,
+      "final_acc_mean": 0.58,
+      "final_acc_std": 0.0,
+      "final_acc_ci95": 0.0,
+      "attacker_credits_mean": 3.0,
+      "honest_credits_mean": 9.0,
       "per_seed_detection": [
-        0.0,
         0.0
       ],
       "per_seed_acc": [
-        0.115,
-        0.1225
+        0.58
       ]
     },
     "poison_median": {
       "detection_rate": 0.0,
-      "final_acc_mean": 0.17375000000000002,
+      "ever_detected_rate": 0.0,
+      "final_acc_mean": 0.5125,
+      "final_acc_std": 0.0,
+      "final_acc_ci95": 0.0,
+      "attacker_credits_mean": 3.0,
+      "honest_credits_mean": 9.0,
       "per_seed_detection": [
-        0.0,
         0.0
       ],
       "per_seed_acc": [
-        0.115,
-        0.2325
+        0.5125
       ]
     },
-    "clean_fedavg": {
+    "poison_trimmed_mean": {
       "detection_rate": 0.0,
-      "final_acc_mean": 0.16875,
+      "ever_detected_rate": 0.0,
+      "final_acc_mean": 0.705,
+      "final_acc_std": 0.0,
+      "final_acc_ci95": 0.0,
+      "attacker_credits_mean": 3.0,
+      "honest_credits_mean": 9.0,
       "per_seed_detection": [
-        0.0,
         0.0
       ],
       "per_seed_acc": [
-        0.105,
-        0.2325
+        0.705
       ]
+    },
+    "poison_krum": {
+      "detection_rate": 0.0,
+      "ever_detected_rate": 0.0,
+      "final_acc_mean": 0.48,
+      "final_acc_std": 0.0,
+      "final_acc_ci95": 0.0,
+      "attacker_credits_mean": 3.0,
+      "honest_credits_mean": 9.0,
+      "per_seed_detection": [
+        0.0
+      ],
+      "per_seed_acc": [
+        0.48
+      ]
+    },
+    "chain_attacks": {
+      "double_spend_rejected": {
+        "rejected": 20,
+        "trials": 20,
+        "rate": 1.0
+      },
+      "third_party_spend_rejected": {
+        "rejected": 20,
+        "trials": 20,
+        "rate": 1.0
+      },
+      "unattested_credit_rejected": {
+        "rejected": 20,
+        "trials": 20,
+        "rate": 1.0
+      },
+      "self_attested_credit_rejected": {
+        "rejected": 20,
+        "trials": 20,
+        "rate": 1.0
+      },
+      "unauthorized_revoke_rejected": {
+        "rejected": 20,
+        "trials": 20,
+        "rate": 1.0
+      },
+      "duplicate_tx_rejected": {
+        "rejected": 20,
+        "trials": 20,
+        "rate": 1.0
+      },
+      "equivocation_blocked": {
+        "rejected": 20,
+        "trials": 20,
+        "rate": 1.0
+      },
+      "all_passed": true
     },
     "double_spend": {
       "legit_spend": true,
@@ -66,8 +162,13 @@
       "third_party_spend_rejected": true
     }
   },
+  "gpu_idle_w": 0.0,
   "config": {
+    "dataset": "synthetic",
+    "model": "medcnn",
+    "hospitals": 4,
     "rounds": 3,
-    "seeds": 2
+    "seeds": 1,
+    "trials": 20
   }
 }

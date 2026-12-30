@@ -3,14 +3,15 @@ import pytest
 torch = pytest.importorskip("torch")
 
 from pofl.fl.aggregation import coordinate_median, fedavg, krum, trimmed_mean
-from pofl.fl.allocation import NodeSpec, allocate_variants
+from pofl.fl.allocation import NodeSpec, allocate_variants, effective_weights
 from pofl.fl.data import dirichlet_partition, iid_partition, load_synthetic
 from pofl.fl.kfold import (VariantScore, evaluate, kfold_indices,
                            kfold_validate_variants, select_best)
-from pofl.fl.models import (MedCNN, flatten_weights, load_flat_weights,
-                            make_model, model_hash)
+from pofl.fl.models import (LoRALinear, MedCNN, flatten_weights,
+                            load_flat_weights, make_model, model_hash,
+                            param_counts)
 from pofl.fl.proof import (flat_state, forge_trace, state_hash, state_max_diff,
-                           traced_train, verify_trace)
+                           traced_train, verify_trace, verify_trace_canary)
 from pofl.fl.variants import generate_variants
 
 
@@ -180,3 +181,145 @@ def test_trace_replay_bit_reproducibility(proof_setup):
                        tolerance=1e-4, challenge_seed=2)
     assert res.ok
     assert max(res.max_diffs) < 1e-4
+
+
+def test_canary_anchored_zero_private_data_and_tamper_detection():
+    priv = load_synthetic(n=200, seed=10)
+    canary = load_synthetic(n=100, seed=20)
+    canary_wrong = load_synthetic(n=100, seed=99)
+    factory = lambda: make_model(seed=17)
+    prev_h = "ab" * 32
+    _, trace = traced_train(
+        factory(), priv, steps=20, checkpoint_every=5, lr=0.02, batch_size=16,
+        seed=5, prev_block_hash=prev_h, canary_dataset=canary,
+        canary_every_segments=2)
+    assert trace.verification_mode == "canary_anchored"
+    kinds = [cp.segment_kind for cp in trace.checkpoints[1:]]
+    assert kinds == ["private", "canary", "private", "canary"]
+
+    res = verify_trace_canary(
+        factory, canary, trace, trace.root(), n_challenges=2,
+        prev_block_hash=prev_h)
+    assert res.ok, res.reason
+    assert all(trace.checkpoints[s + 1].segment_kind == "canary"
+               for s in res.checked_segments)
+
+    # wrong canary data fails batch-hash check
+    res_bad_data = verify_trace_canary(
+        factory, canary_wrong, trace, trace.root(), n_challenges=2,
+        prev_block_hash=prev_h)
+    assert not res_bad_data.ok
+
+    # lazy & fake_end forgeries fail
+    for mode in ("lazy", "fake_end"):
+        bad = forge_trace(trace, mode=mode)
+        assert not verify_trace_canary(
+            factory, canary, bad, bad.root(), n_challenges=2,
+            prev_block_hash=prev_h).ok
+
+
+def test_partial_forgery_exact_segment_count():
+    ds = load_synthetic(n=200, seed=3)
+    factory = lambda: make_model(seed=11)
+    _, trace = traced_train(factory(), ds, steps=50, checkpoint_every=5,
+                            lr=0.01, batch_size=16, seed=5)
+    partial = forge_trace(trace, mode="partial", k_forged=2)
+    from pofl.fl.proof import _verify_segments
+    per_seg = [
+        _verify_segments(factory, ds, partial, partial.root(), [si], 1e-4, "cpu").ok
+        for si in range(10)
+    ]
+    assert per_seg == [True] * 8 + [False, False]
+
+
+def test_resnet50_and_vit_b16_lora_replay():
+    r50 = make_model("resnet50", num_classes=9, seed=0)
+    total_r50, _ = param_counts(r50)
+    assert total_r50 > 20_000_000
+
+    factory = lambda: make_model("vit_b16_lora", num_classes=9, seed=1, lora_rank=4)
+    vit = factory()
+    total_vit, trainable_vit = param_counts(vit)
+    assert total_vit > 80_000_000
+    assert trainable_vit < 3_000_000
+    assert len(flat_state(vit, trainable_only=True)) < len(flat_state(vit))
+
+    ds224 = load_synthetic(n=4, size=224, seed=2)
+    _, trace = traced_train(
+        vit, ds224, steps=2, checkpoint_every=1, lr=0.01, batch_size=2,
+        seed=3, trainable_only=True)
+    res = verify_trace(factory, ds224, trace, trace.root(), n_challenges=1,
+                       tolerance=1e-4, challenge_seed=0)
+    assert res.ok, res.reason
+
+
+def test_allocation_preserves_total_budget_and_effective_weights():
+    nodes = [
+        NodeSpec("ws-4090", 1.0, 1.0, throughput=4.0),
+        NodeSpec("spark-1", 1.0, 1.0, throughput=1.0),
+        NodeSpec("spark-2", 1.0, 1.0, throughput=1.0),
+        NodeSpec("spark-3", 1.0, 1.0, throughput=1.0),
+    ]
+    for gamma in (0.0, 0.25, 0.5):
+        alloc = allocate_variants(nodes, m0=8, alpha=0.4, beta=0.4,
+                                  gamma=gamma, m_max=32, preserve_total=True)
+        assert sum(alloc.values()) == 32
+        a, b, g = effective_weights(0.4, 0.4, gamma)
+        assert a + b + g == pytest.approx(1.0)
+
+
+def test_canary_requires_private_segments():
+    priv = load_synthetic(n=100, seed=10)
+    canary = load_synthetic(n=64, seed=20)
+    factory = lambda: make_model(seed=17)
+    _, trace = traced_train(
+        factory(), priv, steps=4, checkpoint_every=2, lr=0.02, batch_size=16,
+        seed=5, canary_dataset=canary, canary_every_segments=1)
+    assert all(cp.segment_kind == "canary" for cp in trace.checkpoints[1:])
+    res_strict = verify_trace_canary(
+        factory, canary, trace, trace.root(), n_challenges=1,
+        require_private_progress=True)
+    assert not res_strict.ok
+    assert "no private segments" in res_strict.reason
+    res_relaxed = verify_trace_canary(
+        factory, canary, trace, trace.root(), n_challenges=1,
+        require_private_progress=False)
+    assert res_relaxed.ok, res_relaxed.reason
+
+
+def test_canary_rejects_partial_frozen_private_segment():
+    import copy
+
+    priv = load_synthetic(n=120, seed=10)
+    canary = load_synthetic(n=64, seed=20)
+    factory = lambda: make_model(seed=17)
+    _, trace = traced_train(
+        factory(), priv, steps=16, checkpoint_every=4, lr=0.02, batch_size=16,
+        seed=5, canary_dataset=canary, canary_every_segments=2)
+    # Segment 0 is private (checkpoints 0->1), segment 2 is private (checkpoints 2->3).
+    # Keep overall movement >0 and segment 0 active, but freeze segment 2.
+    frozen = copy.deepcopy(trace)
+    frozen.checkpoints[3].state = copy.deepcopy(frozen.checkpoints[2].state)
+    res = verify_trace_canary(
+        factory, canary, frozen, frozen.root(), n_challenges=2,
+        challenge_nonce="n0", verifier_id="v0", require_private_progress=True)
+    assert not res.ok
+    assert "private segment" in res.reason
+
+
+def test_post_commitment_challenge_nonce_and_verifier_diversity():
+    priv = load_synthetic(n=120, seed=10)
+    canary = load_synthetic(n=64, seed=20)
+    factory = lambda: make_model(seed=17)
+    _, trace = traced_train(
+        factory(), priv, steps=32, checkpoint_every=4, lr=0.02, batch_size=16,
+        seed=5, canary_dataset=canary, canary_every_segments=2)
+    root = trace.root()
+    draws = set()
+    for i in range(12):
+        res = verify_trace_canary(
+            factory, canary, trace, root, n_challenges=2,
+            challenge_nonce=f"nonce-{i}", verifier_id=f"verifier-{i}")
+        assert res.ok, res.reason
+        draws.add(tuple(res.checked_segments))
+    assert len(draws) >= 3

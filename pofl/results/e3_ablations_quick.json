@@ -1,71 +1,132 @@
 {
   "experiment": "e3_ablations_quick",
-  "timestamp": 1783264502.1016955,
+  "timestamp": 1798534441.8935063,
   "hardware": {
-    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
-    "machine": "x86_64",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "machine": "AMD64",
     "cpu_count": 32,
-    "mem_total_gb": 33.5,
-    "torch": "2.6.0+cu124",
+    "mem_total_gb": 137.0,
+    "cuda_visible_devices": "",
+    "torch": "2.4.0",
     "cuda": true,
-    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpu": "NVIDIA RTX PRO 4000 Blackwell",
     "rapl": false
   },
   "ablations": {
     "variants_folds": {
       "m1": {
-        "acc_curve": [
-          0.21,
-          0.248
+        "runs": [
+          {
+            "acc_curve": [
+              0.145,
+              0.9825
+            ],
+            "final_acc": 0.9825,
+            "wall_time_s": 7.35899999999674,
+            "energy_j": 552.5397361097893
+          }
         ],
-        "final_acc": 0.248,
-        "wall_time_s": 1.8994556709949393,
-        "energy_j": 167.5538030856187
+        "n_seeds": 1,
+        "final_acc_mean": 0.9825,
+        "final_acc_std": 0.0,
+        "final_acc_ci95": 0.0,
+        "wall_time_s_mean": 7.35899999999674,
+        "energy_j_mean": 552.5397361097893
       },
       "m2": {
-        "acc_curve": [
-          0.116,
-          0.114
+        "runs": [
+          {
+            "acc_curve": [
+              0.1025,
+              0.9725
+            ],
+            "final_acc": 0.9725,
+            "wall_time_s": 7.35899999999674,
+            "energy_j": 955.7398761313032
+          }
         ],
-        "final_acc": 0.114,
-        "wall_time_s": 1.8954736849991605,
-        "energy_j": 229.92661802624255
+        "n_seeds": 1,
+        "final_acc_mean": 0.9725,
+        "final_acc_std": 0.0,
+        "final_acc_ci95": 0.0,
+        "wall_time_s_mean": 7.35899999999674,
+        "energy_j_mean": 955.7398761313032
       },
       "m4": {
-        "acc_curve": [
-          0.128,
-          0.242
+        "runs": [
+          {
+            "acc_curve": [
+              0.105,
+              0.98
+            ],
+            "final_acc": 0.98,
+            "wall_time_s": 12.577999999979511,
+            "energy_j": 1516.2216808144
+          }
         ],
-        "final_acc": 0.242,
-        "wall_time_s": 2.6811409420042764,
-        "energy_j": 327.88384102318884
+        "n_seeds": 1,
+        "final_acc_mean": 0.98,
+        "final_acc_std": 0.0,
+        "final_acc_ci95": 0.0,
+        "wall_time_s_mean": 12.577999999979511,
+        "energy_j_mean": 1516.2216808144
       },
       "m8": {
-        "acc_curve": [
-          0.184,
-          0.176
+        "runs": [
+          {
+            "acc_curve": [
+              0.115,
+              0.98
+            ],
+            "final_acc": 0.98,
+            "wall_time_s": 20.43699999997625,
+            "energy_j": 2456.005928610593
+          }
         ],
-        "final_acc": 0.176,
-        "wall_time_s": 4.593076047996874,
-        "energy_j": 453.27618863710444
+        "n_seeds": 1,
+        "final_acc_mean": 0.98,
+        "final_acc_std": 0.0,
+        "final_acc_ci95": 0.0,
+        "wall_time_s_mean": 20.43699999997625,
+        "energy_j_mean": 2456.005928610593
       },
       "k3": {
-        "acc_curve": [
-          0.116,
-          0.114
+        "runs": [
+          {
+            "acc_curve": [
+              0.1025,
+              0.9725
+            ],
+            "final_acc": 0.9725,
+            "wall_time_s": 8.03100000001723,
+            "energy_j": 1006.1480860078151
+          }
         ],
-        "final_acc": 0.114,
-        "wall_time_s": 1.8002199890033808,
-        "energy_j": 173.7857862169681
+        "n_seeds": 1,
+        "final_acc_mean": 0.9725,
+        "final_acc_std": 0.0,
+        "final_acc_ci95": 0.0,
+        "wall_time_s_mean": 8.03100000001723,
+        "energy_j_mean": 1006.1480860078151
       },
       "k5": {
-        "acc_curve": [
-          0.116,
-          0.114
+        "runs": [
+          {
+            "acc_curve": [
+              0.0975,
+              0.98
+            ],
+            "final_acc": 0.98,
+            "wall_time_s": 10.51500000001397,
+            "energy_j": 1352.4956209409684
+          }
         ],
-        "final_acc": 0.114,
-        "wall_time_s": 2.647141207009554,
-        "energy_j": 260.90209576496886
+        "n_seeds": 1,
+        "final_acc_mean": 0.98,
+        "final_acc_std": 0.0,
+        "final_acc_ci95": 0.0,
+        "wall_time_s_mean": 10.51500000001397,
+        "energy_j_mean": 1352.4956209409684
       }
     },
     "allocation": {
@@ -76,114 +137,374 @@
           "spark-2": 8,
           "spark-3": 8
         },
+        "effective_weights": {
+          "alpha": 0.5,
+          "beta": 0.5,
+          "gamma": 0.0
+        },
         "round_time_units": 8.0,
         "total_work_units": 32,
         "efficiency": 0.5714285714285714
       },
       "gamma0.25": {
         "alloc": {
-          "ws-4090": 10,
+          "ws-4090": 11,
           "spark-1": 7,
           "spark-2": 7,
           "spark-3": 7
         },
+        "effective_weights": {
+          "alpha": 0.38095238095238093,
+          "beta": 0.38095238095238093,
+          "gamma": 0.23809523809523808
+        },
         "round_time_units": 7.0,
-        "total_work_units": 31,
-        "efficiency": 0.6326530612244898
+        "total_work_units": 32,
+        "efficiency": 0.6530612244897959
       },
       "gamma0.5": {
         "alloc": {
           "ws-4090": 12,
           "spark-1": 7,
           "spark-2": 7,
-          "spark-3": 7
+          "spark-3": 6
+        },
+        "effective_weights": {
+          "alpha": 0.3076923076923077,
+          "beta": 0.3076923076923077,
+          "gamma": 0.3846153846153846
         },
         "round_time_units": 7.0,
-        "total_work_units": 33,
-        "efficiency": 0.673469387755102
+        "total_work_units": 32,
+        "efficiency": 0.6530612244897959
       }
     },
     "spot_check": {
-      "rho0.05": {
-        "n_challenges": 1,
-        "empirical_detection": 1.0,
-        "verify_cost_s": 0.028211406999616884
+      "partial_forgery_grid": {
+        "k1_rho0.1": {
+          "k_forged": 1,
+          "rho": 0.1,
+          "n_challenges": 1,
+          "n_segments": 10,
+          "empirical_detection": 0.0,
+          "analytic_detection_eq4": 0.09999999999999998,
+          "verify_cost_s": 0.075
+        },
+        "k1_rho0.2": {
+          "k_forged": 1,
+          "rho": 0.2,
+          "n_challenges": 2,
+          "n_segments": 10,
+          "empirical_detection": 0.2,
+          "analytic_detection_eq4": 0.19999999999999996,
+          "verify_cost_s": 0.1437999999965541
+        },
+        "k1_rho0.3": {
+          "k_forged": 1,
+          "rho": 0.3,
+          "n_challenges": 3,
+          "n_segments": 10,
+          "empirical_detection": 0.4,
+          "analytic_detection_eq4": 0.30000000000000004,
+          "verify_cost_s": 0.18120000000344588
+        },
+        "k1_rho0.5": {
+          "k_forged": 1,
+          "rho": 0.5,
+          "n_challenges": 5,
+          "n_segments": 10,
+          "empirical_detection": 0.4,
+          "analytic_detection_eq4": 0.5,
+          "verify_cost_s": 0.4032000000006519
+        },
+        "k1_rho1.0": {
+          "k_forged": 1,
+          "rho": 1.0,
+          "n_challenges": 10,
+          "n_segments": 10,
+          "empirical_detection": 1.0,
+          "analytic_detection_eq4": 1.0,
+          "verify_cost_s": 0.4593999999924563
+        },
+        "k2_rho0.1": {
+          "k_forged": 2,
+          "rho": 0.1,
+          "n_challenges": 1,
+          "n_segments": 10,
+          "empirical_detection": 0.6,
+          "analytic_detection_eq4": 0.19999999999999996,
+          "verify_cost_s": 0.08440000000409782
+        },
+        "k2_rho0.2": {
+          "k_forged": 2,
+          "rho": 0.2,
+          "n_challenges": 2,
+          "n_segments": 10,
+          "empirical_detection": 0.2,
+          "analytic_detection_eq4": 0.37777777777777777,
+          "verify_cost_s": 0.15619999999180437
+        },
+        "k2_rho0.3": {
+          "k_forged": 2,
+          "rho": 0.3,
+          "n_challenges": 3,
+          "n_segments": 10,
+          "empirical_detection": 0.4,
+          "analytic_detection_eq4": 0.5333333333333333,
+          "verify_cost_s": 0.175
+        },
+        "k2_rho0.5": {
+          "k_forged": 2,
+          "rho": 0.5,
+          "n_challenges": 5,
+          "n_segments": 10,
+          "empirical_detection": 0.6,
+          "analytic_detection_eq4": 0.7777777777777778,
+          "verify_cost_s": 0.3344000000040978
+        },
+        "k2_rho1.0": {
+          "k_forged": 2,
+          "rho": 1.0,
+          "n_challenges": 10,
+          "n_segments": 10,
+          "empirical_detection": 1.0,
+          "analytic_detection_eq4": 1.0,
+          "verify_cost_s": 0.25
+        },
+        "k5_rho0.1": {
+          "k_forged": 5,
+          "rho": 0.1,
+          "n_challenges": 1,
+          "n_segments": 10,
+          "empirical_detection": 0.8,
+          "analytic_detection_eq4": 0.5,
+          "verify_cost_s": 0.08419999999459833
+        },
+        "k5_rho0.2": {
+          "k_forged": 5,
+          "rho": 0.2,
+          "n_challenges": 2,
+          "n_segments": 10,
+          "empirical_detection": 1.0,
+          "analytic_detection_eq4": 0.7777777777777778,
+          "verify_cost_s": 0.11580000000540167
+        },
+        "k5_rho0.3": {
+          "k_forged": 5,
+          "rho": 0.3,
+          "n_challenges": 3,
+          "n_segments": 10,
+          "empirical_detection": 1.0,
+          "analytic_detection_eq4": 0.9166666666666666,
+          "verify_cost_s": 0.14059999999590217
+        },
+        "k5_rho0.5": {
+          "k_forged": 5,
+          "rho": 0.5,
+          "n_challenges": 5,
+          "n_segments": 10,
+          "empirical_detection": 1.0,
+          "analytic_detection_eq4": 0.996031746031746,
+          "verify_cost_s": 0.17800000000279398
+        },
+        "k5_rho1.0": {
+          "k_forged": 5,
+          "rho": 1.0,
+          "n_challenges": 10,
+          "n_segments": 10,
+          "empirical_detection": 1.0,
+          "analytic_detection_eq4": 1.0,
+          "verify_cost_s": 0.14699999999720603
+        },
+        "k10_rho0.1": {
+          "k_forged": 10,
+          "rho": 0.1,
+          "n_challenges": 1,
+          "n_segments": 10,
+          "empirical_detection": 1.0,
+          "analytic_detection_eq4": 1.0,
+          "verify_cost_s": 0.07820000000065193
+        },
+        "k10_rho0.2": {
+          "k_forged": 10,
+          "rho": 0.2,
+          "n_challenges": 2,
+          "n_segments": 10,
+          "empirical_detection": 1.0,
+          "analytic_detection_eq4": 1.0,
+          "verify_cost_s": 0.08120000000344589
+        },
+        "k10_rho0.3": {
+          "k_forged": 10,
+          "rho": 0.3,
+          "n_challenges": 3,
+          "n_segments": 10,
+          "empirical_detection": 1.0,
+          "analytic_detection_eq4": 1.0,
+          "verify_cost_s": 0.075
+        },
+        "k10_rho0.5": {
+          "k_forged": 10,
+          "rho": 0.5,
+          "n_challenges": 5,
+          "n_segments": 10,
+          "empirical_detection": 1.0,
+          "analytic_detection_eq4": 1.0,
+          "verify_cost_s": 0.07199999999720604
+        },
+        "k10_rho1.0": {
+          "k_forged": 10,
+          "rho": 1.0,
+          "n_challenges": 10,
+          "n_segments": 10,
+          "empirical_detection": 1.0,
+          "analytic_detection_eq4": 1.0,
+          "verify_cost_s": 0.075
+        }
       },
       "rho0.1": {
+        "k_forged": 1,
+        "rho": 0.1,
         "n_challenges": 1,
-        "empirical_detection": 1.0,
-        "verify_cost_s": 0.029551033000461756
+        "n_segments": 10,
+        "empirical_detection": 0.0,
+        "analytic_detection_eq4": 0.09999999999999998,
+        "verify_cost_s": 0.075
       },
       "rho0.2": {
+        "k_forged": 1,
+        "rho": 0.2,
         "n_challenges": 2,
-        "empirical_detection": 1.0,
-        "verify_cost_s": 0.032335789600620043
+        "n_segments": 10,
+        "empirical_detection": 0.2,
+        "analytic_detection_eq4": 0.19999999999999996,
+        "verify_cost_s": 0.1437999999965541
+      },
+      "rho0.3": {
+        "k_forged": 1,
+        "rho": 0.3,
+        "n_challenges": 3,
+        "n_segments": 10,
+        "empirical_detection": 0.4,
+        "analytic_detection_eq4": 0.30000000000000004,
+        "verify_cost_s": 0.18120000000344588
       },
       "rho0.5": {
+        "k_forged": 1,
+        "rho": 0.5,
         "n_challenges": 5,
-        "empirical_detection": 1.0,
-        "verify_cost_s": 0.02634941760043148
+        "n_segments": 10,
+        "empirical_detection": 0.4,
+        "analytic_detection_eq4": 0.5,
+        "verify_cost_s": 0.4032000000006519
       },
       "rho1.0": {
+        "k_forged": 1,
+        "rho": 1.0,
         "n_challenges": 10,
+        "n_segments": 10,
         "empirical_detection": 1.0,
-        "verify_cost_s": 0.025335907397675328
+        "analytic_detection_eq4": 1.0,
+        "verify_cost_s": 0.4593999999924563
       }
     },
     "signatures": {
       "ed25519": {
-        "sign_ms_per_op": 0.023610784992342815,
-        "verify_ms_per_op": 0.06768847000785172,
+        "sign_ms_per_op": 0.0750000000698492,
+        "verify_ms_per_op": 0.1600000000325963,
         "sig_bytes": 64,
-        "sign_energy_mj_per_op": 1.947935398055727
+        "sign_energy_mj_per_op": 0.018220723216969374
       },
       "rsa": {
-        "sign_ms_per_op": 0.34724075499980245,
-        "verify_ms_per_op": 0.03666299999167677,
+        "sign_ms_per_op": 0.3899999998975545,
+        "verify_ms_per_op": 0.0,
         "sig_bytes": 256,
-        "sign_energy_mj_per_op": 2.097482480197454
+        "sign_energy_mj_per_op": 1.824333398355087
       }
     },
     "noniid": {
       "iid": {
-        "acc_curve": [
-          0.114,
-          0.192
+        "runs": [
+          {
+            "acc_curve": [
+              0.17,
+              0.9225
+            ],
+            "final_acc": 0.9225,
+            "wall_time_s": 8.0,
+            "energy_j": 1012.6903706310001
+          }
         ],
-        "final_acc": 0.192,
-        "wall_time_s": 1.846656121997512,
-        "energy_j": 174.11633898750944
+        "n_seeds": 1,
+        "final_acc_mean": 0.9225,
+        "final_acc_std": 0.0,
+        "final_acc_ci95": 0.0,
+        "wall_time_s_mean": 8.0,
+        "energy_j_mean": 1012.6903706310001
       },
       "dir5": {
-        "acc_curve": [
-          0.23,
-          0.114
+        "runs": [
+          {
+            "acc_curve": [
+              0.1925,
+              0.95
+            ],
+            "final_acc": 0.95,
+            "wall_time_s": 7.8439999999827705,
+            "energy_j": 1001.3510796710947
+          }
         ],
-        "final_acc": 0.114,
-        "wall_time_s": 2.129249521996826,
-        "energy_j": 201.02201318971103
+        "n_seeds": 1,
+        "final_acc_mean": 0.95,
+        "final_acc_std": 0.0,
+        "final_acc_ci95": 0.0,
+        "wall_time_s_mean": 7.8439999999827705,
+        "energy_j_mean": 1001.3510796710947
       },
       "dir05": {
-        "acc_curve": [
-          0.116,
-          0.114
+        "runs": [
+          {
+            "acc_curve": [
+              0.1025,
+              0.9725
+            ],
+            "final_acc": 0.9725,
+            "wall_time_s": 8.375,
+            "energy_j": 1030.717507571625
+          }
         ],
-        "final_acc": 0.114,
-        "wall_time_s": 1.9668426439893665,
-        "energy_j": 187.75913886232956
+        "n_seeds": 1,
+        "final_acc_mean": 0.9725,
+        "final_acc_std": 0.0,
+        "final_acc_ci95": 0.0,
+        "wall_time_s_mean": 8.375,
+        "energy_j_mean": 1030.717507571625
       },
       "dir01": {
-        "acc_curve": [
-          0.196,
-          0.248
+        "runs": [
+          {
+            "acc_curve": [
+              0.18,
+              0.7075
+            ],
+            "final_acc": 0.7075,
+            "wall_time_s": 7.297000000020489,
+            "energy_j": 922.0858916549964
+          }
         ],
-        "final_acc": 0.248,
-        "wall_time_s": 2.0384236679965397,
-        "energy_j": 202.57491991923854
+        "n_seeds": 1,
+        "final_acc_mean": 0.7075,
+        "final_acc_std": 0.0,
+        "final_acc_ci95": 0.0,
+        "wall_time_s_mean": 7.297000000020489,
+        "energy_j_mean": 922.0858916549964
       }
     }
   },
+  "gpu_idle_w": 0.0,
   "config": {
-    "rounds": 2
+    "rounds": 2,
+    "seeds": 1,
+    "dataset": "synthetic"
   }
 }

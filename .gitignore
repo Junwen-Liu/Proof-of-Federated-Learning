@@ -16,8 +16,16 @@ pofl/keys/
 # runtime state & logs
 pofl/chains/
 pofl/chains_collected/
+pofl/cluster_v2/
+pofl/cluster_live/
+pofl/runs/
 pofl/logs/
 pofl/results/logs/
+pofl/results/fresh/
+pofl/results/smoke/
+pofl/results/live_cluster/
+pofl/results/l40_sprint/results_snapshot.tar.gz
+pofl/results/l40_sprint/cluster_logs/
 paper/build/
 
 # python

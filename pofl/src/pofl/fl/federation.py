@@ -1,7 +1,7 @@
 """Integrated federated-learning rounds, optionally chain-coupled.
 
 One round (chain-coupled PoFL mode):
- 1. allocation: Eq.1(+gamma) assigns each hospital m_i variants to explore
+ 1. allocation: Eq. (2) (+gamma) assigns each hospital m_i variants to explore
  2. local work: generate variants, K-fold validate, select best (Alg.1/2),
     then traced-train the selected model on the full local shard
  3. proof: Merkle-committed training trace -> TX_CREDIT (+optional replay
@@ -21,13 +21,14 @@ from typing import Callable, Optional
 
 import torch
 
+from ..crypto import sha256
 from ..metrics import EnergyMeter
 from .aggregation import AGGREGATORS
 from .allocation import NodeSpec, allocate_variants
 from .data import dirichlet_partition, iid_partition
 from .kfold import evaluate, kfold_validate_variants, select_best
 from .models import flatten_weights, load_flat_weights, make_model, model_hash
-from .proof import traced_train, verify_trace
+from .proof import traced_train, verify_trace, verify_trace_canary
 from .variants import generate_variants
 
 
@@ -40,6 +41,8 @@ class HospitalNode:
     keypair: object = None          # only in chain-coupled mode
     poisoned: bool = False          # E4: label-flip adversary
     lazy: bool = False              # E4: claims work without doing it
+    lazy_mode: str = "lazy"         # E4: "lazy" | "fake_end" | "partial"
+    lazy_k: int = 1                 # E4: trailing forged segments when partial
 
 
 @dataclass
@@ -65,19 +68,35 @@ class Federation:
                  alpha: float = 0.5, beta: float = 0.5, gamma: float = 0.0,
                  use_variants: bool = True,
                  credit_sink: Optional[Callable] = None,
-                 verify_rate: float = 1.0, verify_tolerance: float = 1e-3):
+                 verify_rate: float = 1.0, verify_tolerance: float = 1e-4,
+                 verification_mode: str = "in_silo",
+                 canary_dataset=None, canary_every_segments: int = 2,
+                 prev_block_hash_fn: Optional[Callable[[], str]] = None,
+                 trainable_only: bool = False,
+                 kfold_max_samples: int = 0):
+        if verification_mode not in ("in_silo", "canary_anchored", "off"):
+            raise ValueError(f"unknown verification_mode {verification_mode}")
+        if verification_mode == "canary_anchored" and canary_dataset is None:
+            raise ValueError("canary_dataset required for canary_anchored mode")
         self.hospitals = hospitals
         self.test_dataset = test_dataset
+        self.num_classes = num_classes
         self.device = device
         self.aggregator = AGGREGATORS[aggregator]
         self.seed = seed
+        self.verification_mode = verification_mode
+        self.canary_dataset = canary_dataset
+        self.canary_every_segments = canary_every_segments
+        self.prev_block_hash_fn = prev_block_hash_fn
+        self.trainable_only = trainable_only
         self.cfg = dict(m0=m0, k_folds=k_folds, kfold_epochs=kfold_epochs,
                         local_steps=local_steps,
                         checkpoint_every=checkpoint_every, lr=lr,
                         batch_size=batch_size, alpha=alpha, beta=beta,
                         gamma=gamma, use_variants=use_variants,
                         verify_rate=verify_rate,
-                        verify_tolerance=verify_tolerance)
+                        verify_tolerance=verify_tolerance,
+                        kfold_max_samples=kfold_max_samples)
         self.model_factory = lambda: make_model(model_name, in_channels,
                                                 num_classes, seed=seed)
         self.global_model = self.model_factory()
@@ -86,11 +105,13 @@ class Federation:
 
     # ------------------------------------------------------------------ #
     def _local_update(self, hospital: HospitalNode, m_i: int,
-                      round_num: int) -> tuple[torch.Tensor, dict]:
+                      round_num: int,
+                      prev_block_hash: str = "") -> tuple[torch.Tensor, dict]:
         """Variant search + traced training on one hospital's shard."""
+        t0 = time.monotonic()
         dataset = hospital.dataset
         if hospital.poisoned:
-            dataset = _LabelFlipped(dataset)
+            dataset = _LabelFlipped(dataset, num_classes=self.num_classes)
         base = copy.deepcopy(self.global_model)
         info: dict = {"m_i": m_i}
         # stable across processes (unlike hash()) -> reproducible experiments
@@ -103,7 +124,8 @@ class Federation:
                 variants, dataset, k=self.cfg["k_folds"],
                 epochs=self.cfg["kfold_epochs"], lr=self.cfg["lr"],
                 device=self.device, seed=rseed,
-                batch_size=self.cfg["batch_size"])
+                batch_size=self.cfg["batch_size"],
+                max_samples=self.cfg["kfold_max_samples"])
             best = select_best(scores)
             start_model = variants[best.variant_id]
             info["kfold_mean"] = best.mean
@@ -111,16 +133,28 @@ class Federation:
         else:
             start_model = base
 
+        canary_kw = {}
+        if self.verification_mode == "canary_anchored":
+            canary_kw = {
+                "canary_dataset": self.canary_dataset,
+                "canary_every_segments": self.canary_every_segments,
+            }
+
         if hospital.lazy:
             # adversary: skips training, fabricates the trace end state
             from .proof import forge_trace
             _, trace = traced_train(copy.deepcopy(start_model), dataset,
-                                    steps=self.cfg["checkpoint_every"],
+                                    steps=max(self.cfg["checkpoint_every"] * 2,
+                                              self.cfg["local_steps"]),
                                     checkpoint_every=self.cfg["checkpoint_every"],
                                     lr=self.cfg["lr"],
                                     batch_size=self.cfg["batch_size"],
-                                    seed=rseed, device=self.device)
-            trace = forge_trace(trace, "lazy")
+                                    seed=rseed, device=self.device,
+                                    prev_block_hash=prev_block_hash,
+                                    trainable_only=self.trainable_only,
+                                    **canary_kw)
+            trace = forge_trace(trace, hospital.lazy_mode,
+                                k_forged=hospital.lazy_k)
             trained = start_model
         else:
             trained, trace = traced_train(
@@ -128,10 +162,14 @@ class Federation:
                 steps=self.cfg["local_steps"],
                 checkpoint_every=self.cfg["checkpoint_every"],
                 lr=self.cfg["lr"], batch_size=self.cfg["batch_size"],
-                seed=rseed, device=self.device)
+                seed=rseed, device=self.device,
+                prev_block_hash=prev_block_hash,
+                trainable_only=self.trainable_only,
+                **canary_kw)
 
         info["trace"] = trace
         info["proof_root"] = trace.root()
+        info["train_time_s"] = time.monotonic() - t0
         return flatten_weights(trained), info
 
     # ------------------------------------------------------------------ #
@@ -142,39 +180,67 @@ class Federation:
                                   alpha=self.cfg["alpha"],
                                   beta=self.cfg["beta"],
                                   gamma=self.cfg["gamma"])
+        prev_hash = (self.prev_block_hash_fn()
+                     if self.prev_block_hash_fn is not None
+                     else sha256(f"round:{round_num}".encode()))
         updates, weights, proofs_ok = [], [], {}
+        challenge_segments: dict[str, list[int]] = {}
+        train_time_s = 0.0
+        verify_time_s = 0.0
         chain_j = 0.0
         with EnergyMeter() as m_round:
             for h in self.hospitals:
-                flat, info = self._local_update(h, alloc[h.node_id], round_num)
-                # verification (spot-check replay) by the committee
+                flat, info = self._local_update(
+                    h, alloc[h.node_id], round_num, prev_block_hash=prev_hash)
+                train_time_s += info["train_time_s"]
                 ok = True
-                if self.cfg["verify_rate"] > 0:
+                checked: list[int] = []
+                if self.verification_mode != "off" and self.cfg["verify_rate"] > 0:
+                    t_v0 = time.monotonic()
                     with EnergyMeter() as m_verify:
-                        res = verify_trace(
-                            lambda: _clone_arch(self.global_model),
-                            h.dataset if not h.poisoned
-                            else _LabelFlipped(h.dataset),
-                            info["trace"], info["proof_root"],
-                            n_challenges=max(1, int(
-                                self.cfg["verify_rate"]
-                                * (len(info["trace"].checkpoints) - 1))),
-                            tolerance=self.cfg["verify_tolerance"],
-                            challenge_seed=round_num,
-                            device=self.device)
+                        if self.verification_mode == "canary_anchored":
+                            n_can = max(1, sum(
+                                1 for cp in info["trace"].checkpoints[1:]
+                                if cp.segment_kind == "canary"))
+                            n_chal = max(1, int(self.cfg["verify_rate"] * n_can))
+                            res = verify_trace_canary(
+                                lambda: _clone_arch(self.global_model),
+                                self.canary_dataset,
+                                info["trace"], info["proof_root"],
+                                n_challenges=n_chal,
+                                tolerance=self.cfg["verify_tolerance"],
+                                prev_block_hash=prev_hash,
+                                device=self.device)
+                        else:
+                            n_seg = max(1, len(info["trace"].checkpoints) - 1)
+                            n_chal = max(1, int(self.cfg["verify_rate"] * n_seg))
+                            res = verify_trace(
+                                lambda: _clone_arch(self.global_model),
+                                h.dataset if not h.poisoned
+                                else _LabelFlipped(h.dataset),
+                                info["trace"], info["proof_root"],
+                                n_challenges=n_chal,
+                                tolerance=self.cfg["verify_tolerance"],
+                                prev_block_hash=prev_hash,
+                                device=self.device)
                         ok = res.ok
+                        checked = list(res.checked_segments)
+                    verify_time_s += time.monotonic() - t_v0
                     chain_j += m_verify.report.total_energy_j
                 proofs_ok[h.node_id] = ok
+                challenge_segments[h.node_id] = checked
                 if ok:
                     updates.append(flat)
                     weights.append(float(len(h.dataset)))
                     if self.credit_sink is not None and h.keypair is not None:
-                        self.credit_sink(h, info["trace"],
-                                         info["proof_root"],
-                                         {"m_variants": alloc[h.node_id],
-                                          "k_folds": self.cfg["k_folds"],
-                                          "steps": self.cfg["local_steps"],
-                                          "score": 1.0})
+                        self.credit_sink(
+                            h, info["trace"], info["proof_root"],
+                            {"m_variants": alloc[h.node_id],
+                             "k_folds": self.cfg["k_folds"],
+                             "steps": self.cfg["local_steps"],
+                             "dataset_size": len(h.dataset),
+                             "verification_mode": self.verification_mode,
+                             "score": 1.0})
             if updates:
                 new_flat = self.aggregator(updates, weights)
                 load_flat_weights(self.global_model, new_flat)
@@ -187,7 +253,12 @@ class Federation:
             chain_energy_j=chain_j,
             allocations=alloc, proofs_ok=proofs_ok,
             extra={"model_hash": model_hash(self.global_model),
-                   "accepted": len(updates)})
+                   "accepted": len(updates),
+                   "verification_mode": self.verification_mode,
+                   "prev_block_hash": prev_hash,
+                   "train_time_s": train_time_s,
+                   "verify_time_s": verify_time_s,
+                   "challenge_segments": challenge_segments})
         self.history.append(rec)
         return rec
 

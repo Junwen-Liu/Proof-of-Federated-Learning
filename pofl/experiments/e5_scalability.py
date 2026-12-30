@@ -1,4 +1,4 @@
-"""E5: Scalability — validators 4->32, payload scaling; PBFT vs PoFL
+"""E5: Scalability — validators 4->128 (full: 4,8,16,32,64,128; --quick: 4,8), payload scaling; PBFT vs PoFL
 finality cost.
 
 Usage: python experiments/e5_scalability.py [--quick]
@@ -11,6 +11,7 @@ import sys
 sys.path.insert(0, "experiments")
 from common import save_result
 
+from pofl.metrics import measure_gpu_idle_power
 from pofl.sim import ConsensusSimulator
 
 
@@ -41,7 +42,10 @@ def main():
         print(f"payload={p}: pofl tps={entry['pofl']['throughput_tps']:.0f}")
 
     save_result("e5_scalability" + ("_quick" if args.quick else ""),
-                {"results": results, "config": {"n_blocks": n_blocks}})
+                {"results": results,
+                 "measurement_mode": "simulated_2phase_crypto_bookkeeping",
+                 "gpu_idle_w": measure_gpu_idle_power(0.5),
+                 "config": {"n_blocks": n_blocks}})
 
 
 if __name__ == "__main__":

@@ -1,0 +1,230 @@
+{
+  "experiment": "e4_attacks",
+  "timestamp": 1798548490.77496,
+  "hardware": {
+    "platform": "Linux-5.15.0-119-generic-x86_64-with-glibc2.35",
+    "machine": "x86_64",
+    "cpu_count": 176,
+    "mem_total_gb": 1081.8,
+    "cuda_visible_devices": "6",
+    "torch": "2.12.1+cu130",
+    "cuda": true,
+    "gpu": "NVIDIA L40",
+    "rapl": false
+  },
+  "attacks": {
+    "clean_fedavg": {
+      "detection_rate": 0.0,
+      "ever_detected_rate": 0.0,
+      "final_acc_mean": 0.67415,
+      "final_acc_std": 0.07370074626487849,
+      "final_acc_ci95": 0.06460155242716695,
+      "attacker_credits_mean": 15.0,
+      "honest_credits_mean": 105.0,
+      "per_seed_detection": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "per_seed_acc": [
+        0.5435,
+        0.7015,
+        0.716,
+        0.7165,
+        0.69325
+      ]
+    },
+    "lazy_fedavg": {
+      "detection_rate": 1.0,
+      "ever_detected_rate": 1.0,
+      "final_acc_mean": 0.654,
+      "final_acc_std": 0.0805944709642045,
+      "final_acc_ci95": 0.07064416854914496,
+      "attacker_credits_mean": 0.0,
+      "honest_credits_mean": 105.0,
+      "per_seed_detection": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "per_seed_acc": [
+        0.68025,
+        0.516,
+        0.7245,
+        0.68925,
+        0.66
+      ]
+    },
+    "partial_forger_fedavg": {
+      "detection_rate": 0.4666666666666667,
+      "ever_detected_rate": 1.0,
+      "final_acc_mean": 0.51905,
+      "final_acc_std": 0.16275848672189108,
+      "final_acc_ci95": 0.14266410376825697,
+      "attacker_credits_mean": 8.0,
+      "honest_credits_mean": 105.0,
+      "per_seed_detection": [
+        0.4,
+        0.5333333333333333,
+        0.4666666666666667,
+        0.6,
+        0.3333333333333333
+      ],
+      "per_seed_acc": [
+        0.40925,
+        0.36225,
+        0.75325,
+        0.45175,
+        0.61875
+      ]
+    },
+    "poison_fedavg": {
+      "detection_rate": 0.0,
+      "ever_detected_rate": 0.0,
+      "final_acc_mean": 0.6098000000000001,
+      "final_acc_std": 0.0960633579987708,
+      "final_acc_ci95": 0.08420324586380268,
+      "attacker_credits_mean": 15.0,
+      "honest_credits_mean": 105.0,
+      "per_seed_detection": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "per_seed_acc": [
+        0.657,
+        0.659,
+        0.63225,
+        0.43925,
+        0.6615
+      ]
+    },
+    "poison_median": {
+      "detection_rate": 0.0,
+      "ever_detected_rate": 0.0,
+      "final_acc_mean": 0.6109,
+      "final_acc_std": 0.04681399363438245,
+      "final_acc_ci95": 0.04103427464937086,
+      "attacker_credits_mean": 15.0,
+      "honest_credits_mean": 105.0,
+      "per_seed_detection": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "per_seed_acc": [
+        0.58975,
+        0.65775,
+        0.59225,
+        0.55375,
+        0.661
+      ]
+    },
+    "poison_trimmed_mean": {
+      "detection_rate": 0.0,
+      "ever_detected_rate": 0.0,
+      "final_acc_mean": 0.58795,
+      "final_acc_std": 0.1177959570613525,
+      "final_acc_ci95": 0.10325270884582156,
+      "attacker_credits_mean": 15.0,
+      "honest_credits_mean": 105.0,
+      "per_seed_detection": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "per_seed_acc": [
+        0.41375,
+        0.68,
+        0.7035,
+        0.534,
+        0.6085
+      ]
+    },
+    "poison_krum": {
+      "detection_rate": 0.0,
+      "ever_detected_rate": 0.0,
+      "final_acc_mean": 0.53365,
+      "final_acc_std": 0.12644546749488492,
+      "final_acc_ci95": 0.11083433901999866,
+      "attacker_credits_mean": 15.0,
+      "honest_credits_mean": 105.0,
+      "per_seed_detection": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "per_seed_acc": [
+        0.54975,
+        0.555,
+        0.71175,
+        0.49025,
+        0.3615
+      ]
+    },
+    "chain_attacks": {
+      "double_spend_rejected": {
+        "rejected": 20,
+        "trials": 20,
+        "rate": 1.0
+      },
+      "third_party_spend_rejected": {
+        "rejected": 20,
+        "trials": 20,
+        "rate": 1.0
+      },
+      "unattested_credit_rejected": {
+        "rejected": 20,
+        "trials": 20,
+        "rate": 1.0
+      },
+      "self_attested_credit_rejected": {
+        "rejected": 20,
+        "trials": 20,
+        "rate": 1.0
+      },
+      "unauthorized_revoke_rejected": {
+        "rejected": 20,
+        "trials": 20,
+        "rate": 1.0
+      },
+      "duplicate_tx_rejected": {
+        "rejected": 20,
+        "trials": 20,
+        "rate": 1.0
+      },
+      "equivocation_blocked": {
+        "rejected": 20,
+        "trials": 20,
+        "rate": 1.0
+      },
+      "all_passed": true
+    },
+    "double_spend": {
+      "legit_spend": true,
+      "double_spend_rejected": true,
+      "third_party_spend_rejected": true
+    }
+  },
+  "gpu_idle_w": 92.43499999999999,
+  "config": {
+    "dataset": "pathmnist",
+    "model": "medcnn",
+    "hospitals": 8,
+    "rounds": 15,
+    "seeds": 5,
+    "trials": 20
+  }
+}

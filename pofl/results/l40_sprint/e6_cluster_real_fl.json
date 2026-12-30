@@ -1,0 +1,180 @@
+{
+  "experiment": "l40_sprint/e6_cluster_real_fl",
+  "timestamp": 1798566983.842552,
+  "hardware": {
+    "platform": "Windows-10-10.0.26200-SP0",
+    "machine": "AMD64",
+    "cpu_count": 32,
+    "mem_total_gb": 137.0,
+    "cuda_visible_devices": "",
+    "torch": "2.4.0",
+    "cuda": true,
+    "gpu": "NVIDIA RTX PRO 4000 Blackwell",
+    "rapl": false
+  },
+  "analysis": {
+    "heights": {
+      "spark-1": 31,
+      "spark-2": 31,
+      "spark-3": 31,
+      "workstation": 31
+    },
+    "consistent_prefix": true,
+    "identical_all_heights": true,
+    "canonical_body_equal": true,
+    "raw_jsonl_bytes_equal": false,
+    "commit_signer_sets_differ_heights": 18,
+    "commit_signer_order_differ_heights": 19,
+    "final_hashes": {
+      "spark-1": "6990619e69924f3b50a9c445ad0289329d1444491e5d488671a49dba5a7c1b1f",
+      "spark-2": "6990619e69924f3b50a9c445ad0289329d1444491e5d488671a49dba5a7c1b1f",
+      "spark-3": "6990619e69924f3b50a9c445ad0289329d1444491e5d488671a49dba5a7c1b1f",
+      "workstation": "6990619e69924f3b50a9c445ad0289329d1444491e5d488671a49dba5a7c1b1f"
+    },
+    "divergences": [],
+    "unique_data_txs": 400,
+    "double_included_txs": 0,
+    "normal_spend_blocks": 24,
+    "bootstrap_credit_only_blocks": 7,
+    "bootstrap_data_txs": 0,
+    "credit_spends_total": 24,
+    "credit_txs_total": 24,
+    "credit_txs_valid_attested": 24,
+    "credits_by_node": {
+      "spark-1": 6,
+      "spark-2": 6,
+      "spark-3": 6,
+      "workstation": 6
+    },
+    "min_verifier_sigs_per_credit": 2,
+    "model_update_txs_total": 24,
+    "model_updates_linked_to_credits": 24,
+    "distinct_model_hashes": 24,
+    "model_updates_by_node": {
+      "spark-1": 6,
+      "spark-2": 6,
+      "spark-3": 6,
+      "workstation": 6
+    },
+    "two_phase_blocks_total": 31,
+    "two_phase_blocks_verified": 31,
+    "tx_confirm_latency_s": {
+      "mean": -6.241049026846886,
+      "p50": -7.725739479064941,
+      "p95": 8.699893236160278,
+      "max": 15.629908323287964
+    },
+    "client_observed_confirm_latency_s": {
+      "mean": 10.116736986041069,
+      "p50": 8.908737897872925,
+      "p95": 22.774785041809082,
+      "max": 25.90603494644165,
+      "matched_txs": 400,
+      "clock_source": "local_workstation_utc"
+    },
+    "cross_host_replay_max_diffs": {
+      "count": 132,
+      "max": 9.034574031829834e-05,
+      "p95": 4.868209362030029e-05,
+      "mean": 1.764383562134974e-05,
+      "rejected_count": 0,
+      "rejected_diffs": []
+    },
+    "replay_breakdown": {
+      "cpu_gpu_mixed": {
+        "accepted": {
+          "events": 30,
+          "segments": 60,
+          "mean": 3.881643836696943e-05,
+          "p95": 5.4776668548583984e-05,
+          "max": 9.034574031829834e-05
+        },
+        "rejected": {
+          "events": 0,
+          "segments": 0,
+          "mean": null,
+          "p95": null,
+          "max": null,
+          "diffs": []
+        }
+      },
+      "gpu_gpu_same_arch": {
+        "accepted": {
+          "events": 36,
+          "segments": 72,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "rejected": {
+          "events": 0,
+          "segments": 0,
+          "mean": null,
+          "p95": null,
+          "max": null,
+          "diffs": []
+        }
+      },
+      "all": {
+        "accepted": {
+          "events": 66,
+          "segments": 132,
+          "mean": 1.764383562134974e-05,
+          "p95": 4.868209362030029e-05,
+          "max": 9.034574031829834e-05
+        },
+        "rejected": {
+          "events": 0,
+          "segments": 0,
+          "mean": null,
+          "p95": null,
+          "max": null,
+          "diffs": []
+        }
+      }
+    },
+    "challenge_diversity": {
+      "verifier_replay_events": 66,
+      "unique_challenge_nonces": 66,
+      "distinct_proof_roots_checked": 24,
+      "roots_with_multiple_distinct_subsets": 24,
+      "committed_proof_roots_count": 24,
+      "committed_roots_with_multiple_distinct_subsets": 24,
+      "distinct_checked_subsets_observed": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          5,
+          7
+        ]
+      ]
+    },
+    "block_interval_s": {
+      "mean": 4.709570582707723,
+      "max": 17.864952325820923
+    },
+    "throughput_tps": 2.8311144507080432,
+    "workstation_window_span_s": 112.26633501052856,
+    "workstation_window_tps": 3.5629558937903085,
+    "workstation_vs_spark1_min_finalization_offset_s": 16.737,
+    "workstation_vs_spark1_offset_method": "min_same_height_finalization_delta_first5_shared_heights"
+  }
+}

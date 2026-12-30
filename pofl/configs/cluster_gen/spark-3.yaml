@@ -1,3 +1,4 @@
+# Example per-node topology template (RFC 5737 TEST-NET addresses; replace with site IPs)
 cluster:
   block_interval: 1.0
   consensus: pofl
@@ -6,10 +7,10 @@ cluster:
   - host: 127.0.0.1
     id: workstation
     port: 48810
-  - host: 192.168.0.1
+  - host: 198.51.100.31
     id: spark-1
     port: 48800
-  - host: 192.168.4.1
+  - host: 198.51.100.32
     id: spark-2
     port: 48800
   - host: 0.0.0.0

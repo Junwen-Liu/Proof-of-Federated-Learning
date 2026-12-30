@@ -1,0 +1,47 @@
+{
+  "workstation_lan_ip": "redacted-lan-ip",
+  "workstation_to_sparks_lan": {
+    "spark-1": true,
+    "spark-2": true,
+    "spark-3": true
+  },
+  "spark_cx7_mesh": {
+    "spark-1->spark-2": true,
+    "spark-1->spark-3": true,
+    "spark-2->spark-1": true,
+    "spark-2->spark-3": true,
+    "spark-3->spark-1": true,
+    "spark-3->spark-2": true
+  },
+  "use_cx7": true,
+  "spark1_direct_to_workstation": false,
+  "use_reverse_tunnels": true,
+  "cross_arch_replay": {
+    "ws_cpu_to_spark1_cuda": {
+      "ok": true,
+      "diffs": [
+        2.4713575839996338e-05,
+        1.8596649169921875e-05
+      ],
+      "reason": "ok"
+    },
+    "spark1_cuda_to_ws_cpu": {
+      "ok": true,
+      "diffs": [
+        1.951400190591812e-05,
+        2.111494541168213e-05
+      ],
+      "reason": "ok"
+    },
+    "spark1_cuda_to_spark2_cuda": {
+      "ok": true,
+      "diffs": [
+        0.0,
+        0.0
+      ],
+      "reason": "ok"
+    },
+    "max_diff_observed": 2.4713575839996338e-05,
+    "chosen_verify_tolerance": 0.0001
+  }
+}

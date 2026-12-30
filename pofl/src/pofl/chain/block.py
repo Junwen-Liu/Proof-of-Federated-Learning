@@ -30,10 +30,11 @@ class Block:
         return merkle_root([tx.tx_id for tx in self.transactions])
 
     def header(self) -> dict:
-        # commit_sigs are a post-proposal attestation certificate (PBFT / PoFL
-        # finality); they must not affect the block hash or proposer signature.
+        # prepare_sigs and commit_sigs are post-proposal attestation
+        # certificates (PBFT / PoFL 2-phase finality); neither may alter the
+        # block hash or proposer signature.
         consensus = {k: v for k, v in self.consensus.items()
-                     if k != "commit_sigs"}
+                     if k not in ("prepare_sigs", "commit_sigs")}
         return {
             "index": self.index,
             "prev_hash": self.prev_hash,

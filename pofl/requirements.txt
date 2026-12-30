@@ -1,15 +1,18 @@
-# Pinned dependency versions used for the results committed in results/.
-# Tested on Python 3.12.3.
+# Dependency specifications for reproducing results/l40_sprint/.
+# Tested on Python 3.12.3. Locked sprint runs used PyTorch 2.12.1+cu130 on
+# x86_64 cri-l40 (NVIDIA L40 GPU for E2/E3/E4/E8; CPU-only for E5) and
+# aarch64 DGX Spark GB10 (E1/E1b/E6/E7); the physical E6/E7 workstation
+# (NVIDIA RTX PRO 4000 Blackwell) used PyTorch 2.4.0 with CPU fallback for
+# local FL/bench/alloc in locked E6/E7 runs.
 #
 # PyTorch is intentionally NOT pinned here because the correct wheel depends
-# on your platform and CUDA. Install it FIRST, from the appropriate index:
+# on your platform and CUDA stack. Install it FIRST (generic examples below):
 #
-#   CPU-only (sufficient for the quick paths and all consensus experiments):
+#   CPU-only (sufficient for tests, quick paths, E1/E1b/E4/E5, and CPU fallback):
 #     pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-#   x86 + CUDA 12.4 (as used on the RTX 4090 workstation):
-#     pip install torch==2.6.0 torchvision --index-url https://download.pytorch.org/whl/cu124
-#   aarch64 (as used on the DGX Spark / GB10 nodes): the default PyPI
-#     aarch64 wheels ship with CUDA and run on GB10:
+#   Generic x86 NVIDIA GPU example (match --index-url to your local CUDA/arch):
+#     pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+#   aarch64 Linux / DGX Spark GB10 (default PyPI aarch64 wheels include CUDA):
 #     pip install torch torchvision
 #
 # Then: pip install -r requirements.txt

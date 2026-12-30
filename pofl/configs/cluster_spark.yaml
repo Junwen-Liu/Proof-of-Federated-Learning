@@ -1,5 +1,6 @@
-# Physical 4-node heterogeneous cluster:
-#   workstation: x86 i9-13900K + RTX 4090 (this machine)
+# Example physical 4-node heterogeneous cluster configuration (RFC 5737 TEST-NET-1
+# documentation addresses; replace hosts and ssh_user for your site):
+#   workstation: x86 host (CPU fallback for sm_120 RTX PRO 4000)
 #   spark-1..3:  NVIDIA DGX Spark (Grace-Blackwell GB10, aarch64,
 #                128 GB unified memory), QSFP56 200 GbE fabric
 cluster:
@@ -7,14 +8,14 @@ cluster:
   consensus: pofl
   block_interval: 2.0
   nodes:
-    - {id: workstation, host: 192.168.31.193, port: 48800, gpu: 0,
+    - {id: workstation, host: 192.0.2.10, port: 48800, gpu: 0,
        throughput_hint: 1.0}
-    - {id: spark-1, host: 192.168.31.194, port: 48800, gpu: 0,
-       throughput_hint: 0.6, ssh_user: junwen}   # gx10-78a0
-    - {id: spark-2, host: 192.168.31.195, port: 48800, gpu: 0,
-       throughput_hint: 0.6, ssh_user: junwen}   # gx10-9daf
-    - {id: spark-3, host: 192.168.31.196, port: 48800, gpu: 0,
-       throughput_hint: 0.6, ssh_user: junwen}   # gx10-968c
+    - {id: spark-1, host: 192.0.2.11, port: 48800, gpu: 0,
+       throughput_hint: 0.6, ssh_user: "<your-ssh-user>"}
+    - {id: spark-2, host: 192.0.2.12, port: 48800, gpu: 0,
+       throughput_hint: 0.6, ssh_user: "<your-ssh-user>"}
+    - {id: spark-3, host: 192.0.2.13, port: 48800, gpu: 0,
+       throughput_hint: 0.6, ssh_user: "<your-ssh-user>"}
 
 fl:
   dataset: pathmnist

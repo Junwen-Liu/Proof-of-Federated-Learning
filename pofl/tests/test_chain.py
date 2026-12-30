@@ -52,11 +52,45 @@ def test_grant_revoke_access_control():
     assert ok
     assert chain.has_access("patient-1", hospital_a)
     assert not chain.has_access("patient-1", "hospital-b")
-    # revoke kills access
+    # unauthorized party cannot revoke patient's grant
+    attacker = KeyPair()
+    bad_revoke = make_revoke(attacker, "patient-1", hospital_a, grant.tx_id)
+    ok, reason = chain.add_block(make_block(chain, attacker, [bad_revoke]))
+    assert not ok and "unauthorized revoke" in reason
+    assert chain.has_access("patient-1", hospital_a)
+    # unknown grant cannot be revoked
+    ghost_revoke = make_revoke(patient, "patient-1", hospital_a, "0" * 64)
+    ok, _ = chain.add_block(make_block(chain, patient, [ghost_revoke]))
+    assert not ok
+    # real patient revoke kills access
     revoke = make_revoke(patient, "patient-1", hospital_a, grant.tx_id)
     ok, _ = chain.add_block(make_block(chain, patient, [revoke]))
     assert ok
     assert not chain.has_access("patient-1", hospital_a)
+
+
+def test_grant_scope_and_duplicate_tx_rejected():
+    patient = KeyPair()
+    chain = Blockchain()
+    g_rad = make_grant(patient, "p1", "h1", scope="radiology", ttl_seconds=60)
+    ok, reason = chain.add_block(make_block(chain, patient, [g_rad]))
+    assert ok, reason
+    assert chain.has_access("p1", "h1")
+    assert chain.has_access("p1", "h1", scope="radiology")
+    assert not chain.has_access("p1", "h1", scope="pathology")
+    g_all = make_grant(patient, "p1", "h2", scope="*", ttl_seconds=60)
+    ok, _ = chain.add_block(make_block(chain, patient, [g_all]))
+    assert ok
+    assert chain.has_access("p1", "h2", scope="pathology")
+    # duplicate tx across blocks and within a single block must be rejected
+    tx = make_data(patient, "dup-hash", 12)
+    ok, _ = chain.add_block(make_block(chain, patient, [tx]))
+    assert ok
+    ok, reason = chain.add_block(make_block(chain, patient, [tx]))
+    assert not ok and "duplicate" in reason
+    tx2 = make_data(patient, "dup-in-block", 12)
+    ok, reason = chain.add_block(make_block(chain, patient, [tx2, tx2]))
+    assert not ok and "duplicate" in reason
 
 
 def test_grant_ttl_expiry():
@@ -95,3 +129,19 @@ def test_persistence_roundtrip(tmp_path):
     loaded = Blockchain.load(path)
     assert loaded.height == 3
     assert loaded.head.block_hash == chain.head.block_hash
+
+
+def test_model_update_records_credit_and_proof_root():
+    from pofl.chain.transactions import make_model_update
+    from pofl.crypto import sha256
+
+    kp = KeyPair()
+    chain = Blockchain()
+    up = make_model_update(
+        kp, 3, sha256(b"w"), {"steps": 32},
+        credit_id="cid-123", proof_root=sha256(b"root-123"))
+    ok, reason = chain.add_block(make_block(chain, kp, [up]))
+    assert ok, reason
+    assert len(chain.model_updates) == 1
+    assert chain.model_updates[0]["credit_id"] == "cid-123"
+    assert chain.model_updates[0]["proof_root"] == sha256(b"root-123")

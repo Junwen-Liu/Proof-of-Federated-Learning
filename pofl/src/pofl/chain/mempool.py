@@ -18,8 +18,11 @@ class Mempool:
         return True
 
     def take(self, n: int) -> list[Transaction]:
-        """Oldest-first batch for the next block (not removed until confirmed)."""
-        txs = sorted(self._txs.values(), key=lambda t: t.timestamp)[:n]
+        """Prioritize CREDIT registrations above non-credit txs, oldest-first within priority."""
+        txs = sorted(
+            self._txs.values(),
+            key=lambda t: (0 if t.tx_type == "CREDIT" else 1, t.timestamp),
+        )[:n]
         return txs
 
     def remove_confirmed(self, txs: list[Transaction]) -> None:

@@ -1,64 +1,114 @@
 {
   "experiment": "e2_fl_quality_quick",
-  "timestamp": 1783264441.868768,
+  "timestamp": 1798534313.3461027,
   "hardware": {
-    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
-    "machine": "x86_64",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "machine": "AMD64",
     "cpu_count": 32,
-    "mem_total_gb": 33.5,
-    "torch": "2.6.0+cu124",
+    "mem_total_gb": 137.0,
+    "cuda_visible_devices": "",
+    "torch": "2.4.0",
     "cuda": true,
-    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpu": "NVIDIA RTX PRO 4000 Blackwell",
     "rapl": false
   },
   "arms": {
-    "pofl_full": [
+    "pofl_canary_chain": [
       {
         "acc_curve": [
-          0.118,
-          0.312,
-          0.278
+          0.49,
+          0.9925,
+          1.0
         ],
-        "wall_time_s": 4.546859192996635,
-        "energy_j": 474.0535567167149,
-        "train_energy_j": 450.11372509020293,
-        "chain_energy_j": 13.34517633328474,
+        "final_acc": 1.0,
+        "wall_time_s": 11.64100000000326,
+        "energy_j": 1135.0210674191628,
+        "train_energy_j": 762.3454790055916,
+        "verify_energy_j": 361.44573076226743,
+        "chain_energy_j": 0.003739680768761873,
+        "train_time_s": 8.608000000065658,
+        "verify_time_s": 2.938999999896623,
+        "chain_time_s": 0.01600000000325963,
         "round_times_s": [
-          2.471649537998019,
-          1.0294900150038302,
-          1.017496939006378
-        ]
+          5.73499999998603,
+          2.827999999979511,
+          3.0
+        ],
+        "chain_stats": {
+          "height": 3,
+          "credits": 12,
+          "spent_credits": 2,
+          "model_updates": 3
+        }
+      }
+    ],
+    "pofl_variants_chain": [
+      {
+        "acc_curve": [
+          0.435,
+          0.89,
+          1.0
+        ],
+        "final_acc": 1.0,
+        "wall_time_s": 15.625,
+        "energy_j": 1860.8537989374997,
+        "train_energy_j": 1464.2372556341052,
+        "verify_energy_j": 382.22855915222675,
+        "chain_energy_j": 2.082515445458988,
+        "train_time_s": 12.159000000101514,
+        "verify_time_s": 3.326999999990221,
+        "chain_time_s": 0.029999999911524355,
+        "round_times_s": [
+          4.703000000037719,
+          5.454000000027008,
+          5.360000000044238
+        ],
+        "chain_stats": {
+          "height": 3,
+          "credits": 12,
+          "spent_credits": 2,
+          "model_updates": 3
+        }
       }
     ],
     "fedavg_plain": [
       {
         "acc_curve": [
-          0.188,
-          0.35,
-          0.306
+          0.545,
+          0.88,
+          0.88
         ],
-        "wall_time_s": 1.4437470690027112,
-        "energy_j": 182.76176296067956,
-        "train_energy_j": 171.39869506648407,
+        "final_acc": 0.88,
+        "wall_time_s": 6.76500000001397,
+        "energy_j": 788.9933105001784,
+        "train_energy_j": 782.5582547186887,
         "chain_energy_j": 0.0,
+        "train_time_s": 6.65500000002794,
+        "verify_time_s": 0.0,
+        "chain_time_s": 0.0,
         "round_times_s": [
-          0.46985957300057635,
-          0.5038414650043705,
-          0.4512431100010872
+          2.7179999999934807,
+          2.0310000000172295,
+          1.922000000020489
         ]
       }
     ],
     "local_only": [
       {
-        "final_acc_mean": 0.346,
-        "final_acc_per_hospital": [
-          0.216,
-          0.532,
-          0.416,
-          0.22
+        "acc_curve": [
+          0.27125,
+          0.4175,
+          0.47062499999999996
         ],
-        "wall_time_s": 0.32997215499926824,
-        "energy_j": 33.71227925684118
+        "final_acc": 0.47062499999999996,
+        "final_acc_per_hospital": [
+          0.6075,
+          0.5275,
+          0.3475,
+          0.4
+        ],
+        "wall_time_s": 6.905999999959022,
+        "energy_j": 829.7006622296788
       }
     ],
     "centralized": [
@@ -68,16 +118,69 @@
           1.0,
           1.0
         ],
-        "wall_time_s": 0.2127022390050115,
-        "energy_j": 20.64739166192983
+        "final_acc": 1.0,
+        "wall_time_s": 6.157000000006519,
+        "energy_j": 756.3592208204245,
+        "cpu_energy_j": 754.836865234375,
+        "gpu_energy_j": 0.0,
+        "dram_energy_j": 1.5223555860496119
       }
     ]
   },
+  "summary": {
+    "pofl_canary_chain": {
+      "n_seeds": 1,
+      "final_acc_mean": 1.0,
+      "final_acc_std": 0.0,
+      "final_acc_ci95": 0.0,
+      "wall_time_s_mean": 11.64100000000326,
+      "energy_j_mean": 1135.0210674191628
+    },
+    "pofl_variants_chain": {
+      "n_seeds": 1,
+      "final_acc_mean": 1.0,
+      "final_acc_std": 0.0,
+      "final_acc_ci95": 0.0,
+      "wall_time_s_mean": 15.625,
+      "energy_j_mean": 1860.8537989374997
+    },
+    "fedavg_plain": {
+      "n_seeds": 1,
+      "final_acc_mean": 0.88,
+      "final_acc_std": 0.0,
+      "final_acc_ci95": 0.0,
+      "wall_time_s_mean": 6.76500000001397,
+      "energy_j_mean": 788.9933105001784
+    },
+    "local_only": {
+      "n_seeds": 1,
+      "final_acc_mean": 0.47062499999999996,
+      "final_acc_std": 0.0,
+      "final_acc_ci95": 0.0,
+      "wall_time_s_mean": 6.905999999959022,
+      "energy_j_mean": 829.7006622296788
+    },
+    "centralized": {
+      "n_seeds": 1,
+      "final_acc_mean": 1.0,
+      "final_acc_std": 0.0,
+      "final_acc_ci95": 0.0,
+      "wall_time_s_mean": 6.157000000006519,
+      "energy_j_mean": 756.3592208204245
+    }
+  },
+  "gpu_idle_w": 0.0,
   "config": {
     "dataset": "synthetic",
+    "model": "medcnn",
+    "size": 28,
+    "train_samples": 1200,
+    "canary_samples": 256,
+    "test_samples": 400,
     "rounds": 3,
     "seeds": 1,
     "beta": 0.5,
-    "hospitals": 4
+    "hospitals": 4,
+    "local_steps": 40
   }
 }

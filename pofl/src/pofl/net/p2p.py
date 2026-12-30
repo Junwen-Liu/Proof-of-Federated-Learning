@@ -26,6 +26,7 @@ class P2PNode:
         self.peer_addrs = peers
         self.handlers: dict[str, Handler] = {}
         self._writers: dict[tuple[str, int], asyncio.StreamWriter] = {}
+        self._writer_locks: dict[tuple[str, int], asyncio.Lock] = {}
         self._server: asyncio.AbstractServer | None = None
 
     def on(self, msg_type: str, handler: Handler) -> None:
@@ -71,16 +72,18 @@ class P2PNode:
         return w
 
     async def send(self, addr: tuple[str, int], msg: dict) -> bool:
-        w = await self._writer_for(addr)
-        if w is None:
-            return False
-        try:
-            w.write(json.dumps(msg).encode() + b"\n")
-            await w.drain()
-            return True
-        except OSError:
-            self._writers.pop(addr, None)
-            return False
+        lock = self._writer_locks.setdefault(addr, asyncio.Lock())
+        async with lock:
+            w = await self._writer_for(addr)
+            if w is None:
+                return False
+            try:
+                w.write(json.dumps(msg).encode() + b"\n")
+                await w.drain()
+                return True
+            except OSError:
+                self._writers.pop(addr, None)
+                return False
 
     async def broadcast(self, msg: dict) -> int:
         msg.setdefault("from", self.node_id)

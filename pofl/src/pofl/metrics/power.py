@@ -1,13 +1,15 @@
 """Energy & resource measurement.
 
-Measurement hierarchy (best available wins, provenance is always recorded):
-1. CPU/DRAM: Intel RAPL hardware counters (/sys/class/powercap/intel-rapl*).
-2. GPU: NVML power.draw polling integrated over time (pynvml).
-3. Fallback CPU model (proposal Eq.3, Wattch-style): P = kappa * P_max * util,
-   energy integrated from per-process CPU time.
-4. Fallback DRAM model (proposal Eq.5-7, TEEC-style): E = P_per_GB * resident_GB * t.
+Measurement hierarchy (provenance always recorded in EnergyReport):
+1. CPU: Intel RAPL hardware counters (/sys/class/powercap/intel-rapl*) when
+   exposed ('rapl'), else Wattch-style utilization model ('model'):
+   P = kappa * P_max * util integrated from per-process CPU time.
+2. GPU: NVML power.draw polling integrated over time ('nvml', else 'none').
+3. DRAM: unconditionally estimated via linear-in-resident-set model
+   (TEEC-style): E = DRAM_P_PER_GB_W * (peak_rss_mb / 1000.0) * wall_time_s.
 
-All energies in joules; provenance recorded as 'rapl', 'nvml', or 'model'.
+All energies in joules; EnergyReport records cpu_provenance ('rapl' or
+'model') and gpu_provenance ('nvml' or 'none').
 """
 from __future__ import annotations
 
@@ -71,6 +73,17 @@ class EnergyReport:
         return d
 
 
+def _resolve_gpu_index(gpu_index: int | None = None) -> int:
+    if gpu_index is not None:
+        return int(gpu_index)
+    vis = os.environ.get("CUDA_VISIBLE_DEVICES", "").strip()
+    if vis:
+        first = vis.split(",")[0].strip()
+        if first.isdigit():
+            return int(first)
+    return 0
+
+
 class EnergyMeter:
     """Context manager measuring wall time, CPU time, memory, and energy.
 
@@ -79,9 +92,12 @@ class EnergyMeter:
         print(m.report.to_dict())
     """
 
-    def __init__(self, sample_interval: float = 0.1, gpu_index: int = 0):
+    def __init__(self, sample_interval: float = 0.02,
+                 gpu_index: int | None = None,
+                 measure_gpu: bool = True):
         self.sample_interval = sample_interval
-        self.gpu_index = gpu_index
+        self.gpu_index = _resolve_gpu_index(gpu_index)
+        self.measure_gpu = measure_gpu
         self.report = EnergyReport()
         self._proc = psutil.Process()
         self._stop = threading.Event()
@@ -89,36 +105,57 @@ class EnergyMeter:
         self._gpu_j = 0.0
         self._peak_rss = 0.0
         self._samples = 0
+        self._gpu_handle = None
+        self._last_sample_t = 0.0
+        self._last_power_w: float | None = None
+        self._lock = threading.Lock()
 
-    def _sampler(self):
-        handle = None
-        if _NVML:
-            try:
-                handle = pynvml.nvmlDeviceGetHandleByIndex(self.gpu_index)
-            except Exception:
-                handle = None
-        last = time.monotonic()
-        while not self._stop.wait(self.sample_interval):
+    def _read_gpu_power_w(self) -> float | None:
+        if self._gpu_handle is None:
+            return None
+        try:
+            return pynvml.nvmlDeviceGetPowerUsage(self._gpu_handle) / 1000.0
+        except Exception:
+            return None
+
+    def _sample_once(self) -> None:
+        with self._lock:
             now = time.monotonic()
-            dt, last = now - last, now
+            dt = max(0.0, now - self._last_sample_t)
+            self._last_sample_t = now
             self._samples += 1
             try:
-                self._peak_rss = max(self._peak_rss,
-                                     self._proc.memory_info().rss / 1e6)
+                self._peak_rss = max(
+                    self._peak_rss, self._proc.memory_info().rss / 1e6)
             except psutil.Error:
                 pass
-            if handle is not None:
-                try:
-                    p_mw = pynvml.nvmlDeviceGetPowerUsage(handle)
-                    self._gpu_j += (p_mw / 1000.0) * dt
-                except Exception:
-                    pass
+            p_w = self._read_gpu_power_w()
+            if p_w is not None:
+                prev_w = self._last_power_w if self._last_power_w is not None else p_w
+                self._gpu_j += 0.5 * (prev_w + p_w) * dt
+                self._last_power_w = p_w
+
+    def _sampler(self):
+        while not self._stop.wait(self.sample_interval):
+            self._sample_once()
 
     def __enter__(self) -> "EnergyMeter":
         self._t0 = time.monotonic()
         ct = self._proc.cpu_times()
         self._cpu0 = ct.user + ct.system
         self._rapl0 = _read_rapl()
+        if _NVML and self.measure_gpu:
+            try:
+                self._gpu_handle = pynvml.nvmlDeviceGetHandleByIndex(
+                    self.gpu_index)
+            except Exception:
+                self._gpu_handle = None
+        else:
+            self._gpu_handle = None
+        self._last_sample_t = self._t0
+        self._last_power_w = self._read_gpu_power_w()
+        if self._last_power_w is not None:
+            self._samples = 1
         self._stop.clear()
         self._thread = threading.Thread(target=self._sampler, daemon=True)
         self._thread.start()
@@ -128,6 +165,7 @@ class EnergyMeter:
         self._stop.set()
         if self._thread:
             self._thread.join(timeout=2.0)
+        self._sample_once()
         r = self.report
         r.wall_time_s = time.monotonic() - self._t0
         ct = self._proc.cpu_times()
@@ -153,5 +191,26 @@ class EnergyMeter:
             * r.wall_time_s
         # GPU energy from NVML sampling
         r.gpu_energy_j = self._gpu_j
-        r.gpu_provenance = "nvml" if (_NVML and self._samples) else "none"
+        r.gpu_provenance = "nvml" if (self._gpu_handle is not None and self._samples) else "none"
         return False
+
+
+def measure_gpu_idle_power(seconds: float = 1.0,
+                           gpu_index: int | None = None) -> float:
+    """Measure average GPU idle power draw in Watts via NVML (0.0 if absent)."""
+    if not _NVML:
+        return 0.0
+    try:
+        handle = pynvml.nvmlDeviceGetHandleByIndex(
+            _resolve_gpu_index(gpu_index))
+    except Exception:
+        return 0.0
+    readings: list[float] = []
+    t0 = time.monotonic()
+    while time.monotonic() - t0 < seconds:
+        try:
+            readings.append(pynvml.nvmlDeviceGetPowerUsage(handle) / 1000.0)
+        except Exception:
+            break
+        time.sleep(0.05)
+    return sum(readings) / len(readings) if readings else 0.0

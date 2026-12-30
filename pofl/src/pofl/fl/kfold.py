@@ -74,8 +74,13 @@ def evaluate(model: nn.Module, dataset: Dataset, device: str = "cpu",
 def kfold_validate_variants(variants: list[nn.Module], dataset: Dataset,
                             k: int = 5, epochs: int = 1, lr: float = 1e-3,
                             device: str = "cpu", seed: int = 0,
-                            batch_size: int = 64) -> list[VariantScore]:
+                            batch_size: int = 64,
+                            max_samples: int = 0) -> list[VariantScore]:
     import copy
+    if max_samples > 0 and len(dataset) > max_samples:
+        idx = np.random.default_rng(seed).choice(
+            len(dataset), size=max_samples, replace=False).tolist()
+        dataset = Subset(dataset, sorted(idx))
     scores = []
     folds = kfold_indices(len(dataset), k, seed)
     for vid, variant in enumerate(variants):

@@ -1,0 +1,46 @@
+{
+  "nodes": {
+    "workstation": {
+      "node": "workstation",
+      "device": "cpu",
+      "model": "medcnn",
+      "gpu": "",
+      "samples_per_s": 8243.2,
+      "batch_size": 256,
+      "seconds": 10.0
+    },
+    "spark-1": {
+      "node": "spark-1",
+      "device": "cuda",
+      "model": "medcnn",
+      "gpu": "NVIDIA GB10",
+      "samples_per_s": 50504.65826112625,
+      "batch_size": 256,
+      "seconds": 10.005888910032809
+    },
+    "spark-2": {
+      "node": "spark-2",
+      "device": "cuda",
+      "model": "medcnn",
+      "gpu": "NVIDIA GB10",
+      "samples_per_s": 21358.570442722823,
+      "batch_size": 256,
+      "seconds": 10.020146272145212
+    },
+    "spark-3": {
+      "node": "spark-3",
+      "device": "cuda",
+      "model": "medcnn",
+      "gpu": "NVIDIA GB10",
+      "samples_per_s": 50256.00017669968,
+      "batch_size": 256,
+      "seconds": 10.004457144066691
+    }
+  },
+  "taus": {
+    "workstation": 8243.2,
+    "spark-1": 50504.65826112625,
+    "spark-2": 21358.570442722823,
+    "spark-3": 50256.00017669968
+  }
+}

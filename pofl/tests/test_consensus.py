@@ -47,8 +47,9 @@ def test_pos_deterministic_election_and_validation(keypairs):
     assert block is not None
     ok, reason = chain.add_block(block)
     assert ok, reason
-    # a non-elected node cannot propose
-    loser = next(kp for kp in keypairs if kp.address != elected)
+    # a non-elected node cannot propose at the current height
+    next_elected = engine.elect(chain.head.block_hash, chain.height + 1)
+    loser = next(kp for kp in keypairs if kp.address != next_elected)
     assert engine.propose(chain, [], loser) is None
 
 
@@ -227,3 +228,150 @@ def test_pofl_pacemaker_fallback(keypairs):
         engine.gather_commits(block2, keypairs)
         ok, _ = chain.add_block(block2)
         assert not ok
+
+
+def test_quorum_intersection_all_sizes():
+    for n in (4, 5, 6, 7, 8, 16, 32, 128):
+        vals = [f"v{i}" for i in range(n)]
+        pbft = PBFT(vals)
+        pofl = ProofOfFederatedLearning(vals)
+        f = (n - 1) // 3
+        expected = n - f
+        assert pbft.quorum == expected
+        assert pofl.quorum == expected
+        assert 2 * expected - n >= f + 1
+
+
+def test_pofl_committee_attestation_and_two_phase(keypairs):
+    addrs = [kp.address for kp in keypairs]
+    pubkeys = {kp.address: kp.public_pem for kp in keypairs}
+    engine = ProofOfFederatedLearning(
+        addrs, pubkeys, require_attestations=True, require_two_phase=True)
+    chain = Blockchain(consensus_validator=engine.validate)
+    root = sha256(b"real-trace")
+    workload = {"steps": 40, "score": 1.0}
+
+    # unattested credit rejected
+    tx_empty = engine.make_credit_tx(keypairs[0], root, workload)
+    assert not engine.validate_credit_tx(tx_empty)
+
+    # self-only attestation rejected
+    self_sig = engine.attest_credit(keypairs[0], root, workload, keypairs[0].address)
+    tx_self = engine.make_credit_tx(
+        keypairs[0], root, workload, verifier_sigs={keypairs[0].address: self_sig})
+    assert not engine.validate_credit_tx(tx_self)
+
+    # single peer attestation (1 < f+1=2) rejected
+    s1 = engine.attest_credit(keypairs[1], root, workload, keypairs[0].address)
+    tx_one = engine.make_credit_tx(
+        keypairs[0], root, workload, verifier_sigs={keypairs[1].address: s1})
+    assert not engine.validate_credit_tx(tx_one)
+
+    # f+1=2 valid non-owner verifier attestations accepted
+    s2 = engine.attest_credit(keypairs[2], root, workload, keypairs[0].address)
+    tx_good = engine.make_credit_tx(
+        keypairs[0], root, workload,
+        verifier_sigs={keypairs[1].address: s1, keypairs[2].address: s2})
+    assert engine.validate_credit_tx(tx_good)
+
+    # bootstrap block requires 2-phase prepare_sigs AND commit_sigs without altering block_hash
+    boot_addr = engine.select_proposer(chain)
+    boot_kp = next(kp for kp in keypairs if kp.address == boot_addr)
+    b_sig1 = engine.attest_credit(keypairs[0], root, workload, boot_kp.address)
+    b_sig2 = engine.attest_credit(keypairs[1], root, workload, boot_kp.address)
+    b_sig3 = engine.attest_credit(keypairs[2], root, workload, boot_kp.address)
+    sigs = {kp.address: s for kp, s in zip(keypairs[:3], (b_sig1, b_sig2, b_sig3))
+            if kp.address != boot_kp.address}
+    if len(sigs) < 2:
+        sigs[keypairs[3].address] = engine.attest_credit(
+            keypairs[3], root, workload, boot_kp.address)
+    boot_credit = engine.make_credit_tx(boot_kp, root, workload, verifier_sigs=sigs)
+    block = engine.propose(chain, [boot_credit], boot_kp)
+    h_before = block.block_hash
+    engine.gather_commits(block, keypairs[:3])
+    assert block.block_hash == h_before
+    assert not engine.validate(block, chain)  # missing prepare_sigs
+    engine.gather_prepares(block, keypairs[:3])
+    assert block.block_hash == h_before
+    ok, reason = chain.add_block(block)
+    assert ok, reason
+
+
+def test_energy_meter_cpu_only_excludes_gpu_and_sim_summary_identities():
+    from pofl.metrics import EnergyMeter
+    from pofl.sim import BlockRecord, SimResult
+
+    with EnergyMeter(measure_gpu=False) as m:
+        _ = sum(i * i for i in range(5000))
+    assert m.report.gpu_energy_j == 0.0
+    assert m.report.gpu_provenance == "none"
+
+    sr = SimResult(
+        engine="pofl",
+        n_nodes=4,
+        blocks=[
+            BlockRecord(
+                height=1, latency_s=0.1, n_txs=10, payload_bytes=64,
+                proposer_energy_j=0.5, network_energy_j=10.5,
+                validation_energy_j=0.5, useful_energy_j=100.0,
+                bft_energy_j=1.0, spot_check_energy_j=9.5),
+            BlockRecord(
+                height=2, latency_s=0.1, n_txs=10, payload_bytes=64,
+                proposer_energy_j=0.5, network_energy_j=10.5,
+                validation_energy_j=0.5, useful_energy_j=100.0,
+                bft_energy_j=1.0, spot_check_energy_j=9.5),
+        ],
+        setup={"bootstrap_energy_j": 2.0, "bootstrap_time_s": 0.05},
+    ).summary()
+    assert abs(sr["marginal_network_energy_j"]
+               - (sr["consensus_only_energy_j"] + sr["verification_energy_j"])) < 1e-12
+    assert abs(sr["total_network_energy_j"]
+               - (sr["marginal_network_energy_j"] + sr["bootstrap_energy_j"])) < 1e-12
+    assert abs(sr["full_lifecycle_energy_j"]
+               - (sr["total_network_energy_j"] + sr["useful_energy_j"])) < 1e-12
+    assert abs(sr["uwr"] - sr["useful_energy_j"] / sr["full_lifecycle_energy_j"]) < 1e-12
+
+
+def test_pofl_bootstrap_strictly_forbids_data_and_non_credit_txs(keypairs):
+    from pofl.chain.block import Block
+
+    engine = make_pofl(keypairs)
+    chain = Blockchain(consensus_validator=engine.validate)
+    proposer_addr = engine.select_proposer(chain)
+    proposer = next(kp for kp in keypairs if kp.address == proposer_addr)
+    credit = engine.make_credit_tx(proposer, sha256(b"work-strict"),
+                                   {"steps": 10, "score": 1.0})
+    data_tx = make_data(proposer, "data-not-allowed-in-bootstrap", 64)
+    block = engine.propose(chain, [credit, data_tx], proposer)
+    assert block is not None
+    assert len(block.transactions) == 1
+    assert all(t.tx_type == "CREDIT" for t in block.transactions)
+
+    # Manually crafted spend-free bootstrap block carrying TX_DATA must be rejected
+    bad_block = Block(
+        index=chain.height + 1, prev_hash=chain.head.block_hash,
+        proposer=proposer.address, transactions=[credit, data_tx],
+        consensus={"type": "pofl", "bootstrap": True, "attempt": 0,
+                   "prepare_sigs": {}, "commit_sigs": {}},
+    ).sign(proposer)
+    engine.gather_prepares(bad_block, keypairs[:3])
+    engine.gather_commits(bad_block, keypairs[:3])
+    ok, _ = chain.add_block(bad_block)
+    assert not ok
+
+
+def test_vote_store_reload_preserves_prepare_lock_commit_anti_equivocation(tmp_path):
+    from pofl.node import VoteStore
+
+    vs_path = str(tmp_path / "persisted.votes.json")
+    vs1 = VoteStore(vs_path)
+    bh_a, bh_b = sha256(b"a"), sha256(b"b")
+    assert vs1.record_prepare(4, 0, bh_a)
+    assert vs1.record_lock(4, 0, bh_a)
+    assert vs1.record_commit(4, 0, bh_a)
+
+    vs2 = VoteStore(vs_path)
+    assert not vs2.can_prepare(4, 0, bh_b)
+    assert not vs2.can_prepare(4, 1, bh_b)
+    assert not vs2.can_commit(4, 1, bh_b)
+    assert vs2.can_commit(4, 0, bh_a)

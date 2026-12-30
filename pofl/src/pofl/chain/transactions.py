@@ -97,9 +97,12 @@ def make_data(keypair, record_hash: str, size_bytes: int,
 
 
 def make_model_update(keypair, round_num: int, model_hash: str,
-                      metrics: dict) -> Transaction:
+                      metrics: dict, credit_id: str = "",
+                      proof_root: str = "") -> Transaction:
     return Transaction(TX_MODEL_UPDATE, keypair.address, {
         "round": round_num,
         "model_hash": model_hash,
         "metrics": metrics,
+        "credit_id": credit_id,
+        "proof_root": proof_root,
     }).sign(keypair)

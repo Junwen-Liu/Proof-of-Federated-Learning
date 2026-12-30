@@ -30,10 +30,27 @@ class ArrayDataset(Dataset):
         return self.images[i], self.labels[i]
 
 
+import os
+
+_MEDMNIST_INFO = {
+    "pathmnist": (3, 9),
+    "organamnist": (1, 11),
+    "bloodmnist": (3, 8),
+    "dermamnist": (3, 7),
+}
+
+
 def load_medmnist(flag: str = "pathmnist", split: str = "train",
                   root: str = "data", size: int = 28) -> ArrayDataset:
+    npz_name = f"{flag}.npz" if size == 28 else f"{flag}_{size}.npz"
+    npz_path = os.path.join(root, npz_name)
+    if os.path.isfile(npz_path):
+        with np.load(npz_path) as z:
+            return ArrayDataset(z[f"{split}_images"], z[f"{split}_labels"])
     import medmnist
     from medmnist import INFO
+    if root:
+        os.makedirs(root, exist_ok=True)
     info = INFO[flag]
     cls = getattr(medmnist, info["python_class"])
     kwargs = {} if size == 28 else {"size": size}
@@ -60,6 +77,8 @@ def dataset_info(flag: str) -> tuple[int, int]:
     """(in_channels, num_classes) for a medmnist flag or 'synthetic'."""
     if flag == "synthetic":
         return 3, 9
+    if flag in _MEDMNIST_INFO:
+        return _MEDMNIST_INFO[flag]
     from medmnist import INFO
     info = INFO[flag]
     return info["n_channels"], len(info["label"])

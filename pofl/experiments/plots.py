@@ -379,7 +379,7 @@ def fig_e4(r: dict, out_dir: str) -> list[str]:
         for k, _, _ in arms if k in atk
     ]
     colors = [c for k, _, c in arms if k in atk]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.1, 2.55),
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.1, 2.50),
                                    gridspec_kw={"width_ratios": [1.35, 1.15]})
     x = np.arange(len(labels))
     ax1.bar(x, means, 0.55, yerr=stds, capsize=2.5, color=colors,
@@ -391,36 +391,35 @@ def fig_e4(r: dict, out_dir: str) -> list[str]:
     ax1.set_ylim(0, max([m + s for m, s in zip(means, stds)] + [0.85]) * 1.12)
     ax1.grid(axis="x", visible=False)
 
-    sec_items: list[tuple[str, float]] = []
-    if "lazy_fedavg" in atk and "detection_rate" in atk["lazy_fedavg"]:
-        sec_items.append(("Lazy\n(rnd)", float(atk["lazy_fedavg"]["detection_rate"])))
-    if "partial_forger_fedavg" in atk and "ever_detected_rate" in atk["partial_forger_fedavg"]:
-        sec_items.append(("Partial\n(ever)", float(atk["partial_forger_fedavg"]["ever_detected_rate"])))
-    ca = atk.get("chain_attacks")
-    if isinstance(ca, dict):
-        for lbl, ck in (
-            ("Double\nSpend", "double_spend_rejected"),
-            ("Credit\nTheft", "third_party_spend_rejected"),
-            ("Unauth\nRevoke", "unauthorized_revoke_rejected"),
-            ("Vote\nEquiv.", "equivocation_blocked"),
-        ):
-            if ck in ca:
-                sec_items.append((lbl, float(ca[ck]["rate"])))
-    else:
-        ds = atk.get("double_spend")
-        if isinstance(ds, dict):
-            for lbl, dk in (
-                ("Double\nSpend", "double_spend_rejected"),
-                ("Credit\nTheft", "third_party_spend_rejected"),
-            ):
-                if dk in ds:
-                    sec_items.append((lbl, 1.0 if ds[dk] else 0.0))
-    sx = np.arange(len(sec_items))
-    ax2.bar(sx, [v * 100 for _, v in sec_items], 0.52, color=PALETTE["pofl"])
-    ax2.set_xticks(sx, [lbl for lbl, _ in sec_items], fontsize=6.8)
-    ax2.set_ylabel("Rejection / detection (%)")
-    ax2.set_ylim(0, 112)
+    profiles = [
+        ("clean_fedavg", "Clean"),
+        ("lazy_fedavg", "Lazy"),
+        ("partial_forger_fedavg", "Partial"),
+        ("poison_fedavg", "Poison"),
+    ]
+    prof_present = [(k, lbl) for k, lbl in profiles if k in atk]
+    rounds = max(1, int(r.get("config", {}).get("rounds", 15)))
+    cred_pct = [
+        100.0 * float(atk[k]["attacker_credits_mean"]) / rounds
+        if "attacker_credits_mean" in atk[k]
+        else 100.0 * (1.0 - float(atk[k].get("detection_rate", 0.0)))
+        for k, _ in prof_present
+    ]
+    det_pct = [100.0 * float(atk[k].get("detection_rate", 0.0)) for k, _ in prof_present]
+    sx = np.arange(len(prof_present))
+    bw = 0.38
+    b_cred = ax2.bar(sx - bw / 2, cred_pct, bw, color=PALETTE["pofl"], label="Credits earned (%)")
+    b_det = ax2.bar(sx + bw / 2, det_pct, bw, color=PALETTE["pow"], label="Per-round det. (%)")
+    for bar, val in list(zip(b_cred, cred_pct)) + list(zip(b_det, det_pct)):
+        lbl_txt = f"{val:.0f}" if abs(val - round(val)) < 0.05 else f"{val:.1f}"
+        ax2.text(bar.get_x() + bar.get_width() / 2, val + 2.5, lbl_txt,
+                 ha="center", va="bottom", fontsize=6.4, color=TEXT)
+    ax2.set_xticks(sx, [lbl for _, lbl in prof_present], fontsize=7.4)
+    ax2.set_ylabel("Credit share / detection (%)")
+    ax2.set_ylim(0, 118)
+    ax2.set_yticks([0, 20, 40, 60, 80, 100])
     ax2.grid(axis="x", visible=False)
+    ax2.legend(fontsize=7.0, ncols=2, loc="lower center", bbox_to_anchor=(0.5, 1.02))
     fig.tight_layout(w_pad=1.5)
     return [save_fig(fig, out_dir, "fig_e4_attacks.pdf")]
 
